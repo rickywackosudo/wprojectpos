@@ -417,6 +417,15 @@ dialog.import{width:min(760px,calc(100% - 24px));overflow:auto}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;animation-delay:0s!important}
 }
+
+/* ===== vignette preview: white centre fading to grey at the edges (background only) ===== */
+:root{--vig:radial-gradient(ellipse 78% 62% at 50% 50%,#FFFFFF 0%,#FFFFFF 42%,#F1F1F2 62%,#CFCFD1 84%,#9C9CA0 100%)}
+html{background:#9C9CA0}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--vig);pointer-events:none}
+.bar-bg{background:var(--vig);background-size:100% 100vh;background-position:0 0;background-repeat:no-repeat}
+@supports (height:1svh){.bar-bg{background-size:100% 100svh}}
+.inview .frame{background:#FFFFFF;box-shadow:0 18px 50px rgba(30,30,40,.10)}
 </style>
 </head>
 <body>
