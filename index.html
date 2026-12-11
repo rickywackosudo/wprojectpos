@@ -425,7 +425,16 @@ body{background:transparent}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--vig);pointer-events:none}
 .bar-bg{background:var(--vig);background-size:100% 100vh;background-position:0 0;background-repeat:no-repeat}
 @supports (height:1svh){.bar-bg{background-size:100% 100svh}}
-.inview .frame{background:#FFFFFF;box-shadow:0 18px 50px rgba(30,30,40,.10)}
+/* section pages: the same vignette, about 30% lighter */
+html.inview{--vig:radial-gradient(ellipse 78% 62% at 50% 50%,#FFFFFF 0%,#FFFFFF 42%,#F5F5F6 62%,#DDDDDF 84%,#BABABD 100%);background:#BABABD}
+.inview .frame{background:#FFFFFF;box-shadow:0 12px 36px rgba(30,30,40,.06)}
+/* border test, one style per page: order none, recap thin line, queue thin dashes */
+html:has(#v-order:not([hidden])) .frame{border-color:transparent}
+html:has(#v-order:not([hidden])) .bar-bg::after{border-top-color:transparent}
+html:has(#v-recap:not([hidden])) .frame{border:.5px solid rgba(58,32,55,.45);border-top:0}
+html:has(#v-recap:not([hidden])) .bar-bg::after{border-top:.5px solid rgba(58,32,55,.45)}
+html:has(#v-queue:not([hidden])) .frame{border:1px dashed rgba(58,32,55,.38);border-top:0}
+html:has(#v-queue:not([hidden])) .bar-bg::after{border-top:1px dashed rgba(58,32,55,.38)}
 </style>
 </head>
 <body>
