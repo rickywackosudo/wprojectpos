@@ -35,7 +35,8 @@ export function opening(x, t) {
   const cam = { x: 208 + t * .9, y: 139 + t * .5, z: 6.55 + t * .05, r: (-1.6 + t * .16) * D }, th = TH.open;
   ground(x, th); matLines(x, th, cam, seg(t, -.1, 1.25, E.lin)); vignette(x, .88, '#0A0C12', .25, .74);
   x.save(); const push = 1 + t * .006; x.translate(W / 2, H / 2); x.scale(push, push); x.translate(-W / 2, -H / 2);
-  paintType(x, L1, { cols: ['#FF2A5F', '#FF2A5F', '#FF5A3C', '#C726FF'], phase: .1 + t * .05, freq: .62, ht: INK, htf: (X, y) => clamp(.84 - (y - 262) / 330 + .34 * Math.sin(X / 430 + 1.3 + t * .5)), dot: 17, tIn: .3, stag: .03, lineLag: .13, showCuts: true, cutCol: '#fff', light: map(t, 1.35, 2.75, 0, 1), shadow: 'rgba(8,8,16,.42)', lineInk: '#16040F', lineA: .34 }, t, { th, cam });
+  // white that turns into neon yellow; the halftone only mixes these two, so the letters stay bright from edge to edge
+  paintType(x, L1, { cols: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#F1FF1F', '#E4FF00'], phase: .0 + t * .03, freq: .52, ht: '#E9FF12', htf: (X, y) => clamp((y - 420) / 1100 + (X - 900) / 2100 + .16 * Math.sin(X / 430 + 1.3 + t * .5)), dot: 17, tIn: .3, stag: .03, lineLag: .13, showCuts: true, cutCol: '#fff', light: map(t, 1.35, 2.75, 0, 1), shadow: 'rgba(8,8,16,.62)', sdx: 10, sdy: 13, lineInk: '#3A4150', lineA: .2, wear: .7 }, t, { th, cam });
   x.restore();
   const p = seg(t, .15, 1.1, E.io3), col = '#fff'; x.save(); x.beginPath(); x.rect(0, 0, W * Math.max(.001, p) * 1.02, H); x.clip(); frame(x, { col, left: ['studio', 'studio2'], p: 1, right: 2336 }); x.restore();
   const v = seg(t, .55, 1.5, E.io3); x.save(); x.beginPath(); x.rect(2350, 70, 160, 1180 * v); x.clip(); x.save(); x.translate(2428, 78); x.scale(.05, .05); x.fillStyle = col; x.fill(A.T.jpv.p); x.restore(); x.restore();

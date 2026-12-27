@@ -20,7 +20,7 @@ Photos and supplied artwork are **not** in this repository. They live in a work 
 
 ```
 <work>/assets/    mask, airbrush, tweezers layers, grunge, grain (png), logo.svg, cbl.json, text.json
-<work>/photos/    001.jpg ... and photos.json
+<work>/photos/    001.jpg ... and photos.json, written by tools/photos/run.py
 ```
 
 `tools/assets/` holds the scripts that made `assets/`: `cutout.py` (background removal), `mask_retouch.py`, `layers.py`, `tweezers_layers.py`, `texts.py`
@@ -29,12 +29,15 @@ Photos and supplied artwork are **not** in this repository. They live in a work 
 ## Photos
 
 ```
-python tools/photos.py <originals> <work>/photos --counts counts.json
+python tools/photos/run.py <originals: folder or zip> <photo work folder> <work> --counts photos.counts.json --isnet isnet-general-use.onnx
 ```
 
-The originals are only read. Every copy gets its own tone curve so all photos end up equally bright, then a square crop around the
-body. `counts.json` maps a file name to the number of bodies in the photo (`{"IMG_0001.jpg": 2}`); the graph adds these up. A photo
-without an entry counts as 1, and the script says how many are missing. `--preview` marks stand-in photos on screen.
+The originals are only read. The cutting mat works like a grey card: it is the same object in every photo, so it shows how the light
+falls off, how strong it is and what tint it has (`light.py`). Every photo is evened out, all green mats and all grey mats get one
+colour each, the painted bodies keep theirs, and empty mat around the bodies is trimmed. New photos are added by running it again.
+
+`photos.counts.json` holds the number of works in photos that show more than one (`pcs`), the photos that were checked and show one
+(`checked`), photos to leave out (`skip`), the first and last three of the roll, and photos that keep a fixed frame (`full`).
 
 ## Stills and render
 
@@ -42,3 +45,6 @@ without an entry counts as 1, and the script says how many are missing. `--previ
 node tools/shot.mjs <work> <out folder> film@25.5 film@48 --full
 node tools/render.mjs <work> film.mp4 --fps 60 --jobs 4 --crf 17
 ```
+
+Parts can be rendered on their own with `--from` and `--to` (0-23, 23-50.6 and 50.6-55 fit the page changes) and joined with ffmpeg's
+concat demuxer, so a new photo only needs the middle part again.
