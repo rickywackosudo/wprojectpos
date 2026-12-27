@@ -1,0 +1,5 @@
+// Tiny static server for the film page. Usage: import { serve } ... ; roots: /src from the repo, /assets and /photos from the work folder.
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
+const here = path.dirname(fileURLToPath(import.meta.url)), M = path.join(here, '..'), T = { '.js': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
+export function serve(work) { return new Promise(r => { const s = http.createServer((q, a) => { const u = decodeURIComponent(new URL(q.url, 'http://x').pathname); const root = u.startsWith('/assets/') || u.startsWith('/photos/') ? work : M, f = path.normalize(path.join(root, u === '/' ? 'film.html' : u));
+  if (!f.startsWith(root) || !fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'content-type': T[path.extname(f)] ?? 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(a); }); s.listen(0, '127.0.0.1', () => r({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })); }); }

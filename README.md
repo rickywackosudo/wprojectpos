@@ -1,13 +1,14 @@
 # wprojectpos
 
-Two things live in this repository:
+Three things live in this repository:
 
 | Path | What it is |
 | --- | --- |
 | `/` (`index.html`) | **W Project POS**: the order board (paint queue, new order, recap) synced to a Google Sheet through `netlify/functions/api.mjs`. Installable as an app (`manifest.webmanifest`, `sw.js`). |
 | `/studio/` | **W.PROJECT studio page**: the public, motion-led brand experience. |
+| `/motion/` | **W.PROJECT film**: the source of the 55 second video. Not part of the site; see `motion/README.md`. |
 
-Both are plain HTML, CSS and JavaScript with no build step and no dependencies. Netlify publishes the repository root.
+The first two are plain HTML, CSS and JavaScript with no build step and no dependencies. Netlify publishes the repository root.
 
 ## The studio page (`/studio/`)
 
