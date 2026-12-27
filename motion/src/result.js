@@ -5,18 +5,20 @@ import { block } from './type.js';
 import { TH } from './pages.js';
 const D = Math.PI / 180, INK = '#14161C', PINK = '#E8175A';
 export const LANE = 770, GAP = 28, PITCH = LANE + GAP, X0 = 96, TOP = 136, BOT = 1186, T0 = 1.8, T1 = 24.55, START = [850, 926, 1002];
-export const R = { photos: [], tiles: [], perLane: 0, n: 0, total: 0, preview: false, cum: [] };
+export const R = { photos: [], tiles: [], order: [], len: 0, n: 0, total: 0, preview: false, cum: [] };
 
-// photos.json: { preview, items: [{ src, pcs }] }
+// photos.json: { preview, items: [{ src, w, h, pcs }] }   w and h give the shape of the card; all cards are LANE wide
 export async function loadPhotos(base = '/photos/', slots = 177) {
-  const j = await (await fetch(base + 'photos.json')).json(); R.photos = j.items; R.preview = !!j.preview; R.n = j.items.length; R.cum = []; let c = 0; j.items.forEach(p => { c += p.pcs; R.cum.push(c); }); R.total = c;
-  const N = R.preview ? slots : R.n, per = Math.ceil(N / 3); R.perLane = per; R.tiles = [];
-  for (let k = 0; k < per; k++) for (let i = 0; i < 3; i++) { const id = k * 3 + i; if (id < N) R.tiles.push({ id, k, i, photo: R.preview ? (k + i * 4) % R.n : id }); }
-  R.base = base; R.count = N; prof = null;
+  const j = await (await fetch(base + 'photos.json')).json(); R.photos = j.items; R.preview = !!j.preview; R.n = j.items.length;
+  const N = R.preview ? slots : R.n, end = [...START]; R.tiles = [];
+  for (let id = 0; id < N; id++) { const row = Math.floor(id / 3), i = R.preview ? id % 3 : end.indexOf(Math.min(...end)), ph = R.preview ? (row + i * 4) % R.n : id, q = R.photos[ph], h = Math.round(LANE * (q.h ?? 1) / (q.w ?? 1)); R.tiles.push({ id, i, photo: ph, y: end[i], h }); end[i] += h + GAP; }
+  R.len = Math.max(...end); R.base = base; R.count = N;
+  // the graph: photos in the order in which they appear
+  R.order = [...R.tiles].sort((a, b) => a.y + a.h * .5 - b.y - b.h * .5); R.cum = []; let c = 0; (R.preview ? R.photos : R.order.map(q => R.photos[q.photo])).forEach(p => { c += p.pcs; R.cum.push(c); }); R.total = c; prof = null;
 }
 /* the roll: speed ramps up, breathes a little, and every lane has left the window at T1 */
 let prof = null; const DT = 1 / 240;
-function profile() { const a = [0]; const n = Math.ceil((T1 - T0) / DT); for (let i = 1; i <= n; i++) { const t = i * DT, v = E.sine(clamp(t / 1.15)) * (1 + .2 * Math.sin(t * TAU / 3.4 - 1.2)); a.push(a[i - 1] + v); } const D = START[2] + R.perLane * PITCH - TOP; return prof = { a, k: D / a[n] }; }
+function profile() { const a = [0]; const n = Math.ceil((T1 - T0) / DT); for (let i = 1; i <= n; i++) { const t = i * DT, v = E.sine(clamp(t / 1.15)) * (1 + .16 * Math.sin(t * TAU / 3.4 - 1.2)); a.push(a[i - 1] + v); } const D = R.len - TOP; return prof = { a, k: D / a[n] }; }
 export function roll(t) { const p = prof ?? profile(), q = clamp((t - T0) / DT, 0, p.a.length - 1), i = Math.floor(q); return lerp(p.a[i], p.a[Math.min(i + 1, p.a.length - 1)], q - i) * p.k; }
 const laneTop = (i, t) => START[i] - roll(t);
 
@@ -24,12 +26,12 @@ const laneTop = (i, t) => START[i] - roll(t);
 const cards = new Map(); const C = 34;
 function card(ph) { if (cards.has(ph)) { const c = cards.get(ph); return c.ready ? c : null; } const o = { ready: false }; cards.set(ph, o); return null; }
 export async function prepare(t, span = 0) {        // make sure every photo visible around time t is decoded
-  const need = new Set(); for (const u of [t, t + span]) { const r = roll(u); for (const q of R.tiles) { const y = START[q.i] + q.k * PITCH - r; if (y < H + 400 && y > -LANE - 400) need.add(q.photo); } }
+  const need = new Set(); for (const u of [t, t + span]) { const r = roll(u); for (const q of R.tiles) { const y = q.y - r; if (y < H + 400 && y > -q.h - 400) need.add(q.photo); } }
   for (const k of [...cards.keys()]) if (!need.has(k) && cards.size > 40) cards.delete(k);
-  await Promise.all([...need].map(async k => { if (cards.get(k)?.ready) return; const im = new Image(); im.src = R.base + R.photos[k].src; await im.decode(); const l = layer(LANE, LANE), s = Math.max(LANE / im.width, LANE / im.height), w = im.width * s, h = im.height * s; l.beginPath(); l.moveTo(C, 0); l.lineTo(LANE, 0); l.lineTo(LANE, LANE - C); l.lineTo(LANE - C, LANE); l.lineTo(0, LANE); l.lineTo(0, C); l.closePath(); l.clip(); l.drawImage(im, (LANE - w) / 2, (LANE - h) / 2, w, h); cards.set(k, { ready: true, c: l.canvas }); }));
+  await Promise.all([...need].map(async k => { if (cards.get(k)?.ready) return; const im = new Image(); im.src = R.base + R.photos[k].src; await im.decode(); const q = R.photos[k], K = Math.round(LANE * (q.h ?? 1) / (q.w ?? 1)), l = layer(LANE, K), s = Math.max(LANE / im.width, K / im.height), w = im.width * s, h = im.height * s; l.imageSmoothingQuality = 'high'; l.beginPath(); l.moveTo(C, 0); l.lineTo(LANE, 0); l.lineTo(LANE, K - C); l.lineTo(LANE - C, K); l.lineTo(0, K); l.lineTo(0, C); l.closePath(); l.clip(); l.drawImage(im, (LANE - w) / 2, (K - h) / 2, w, h); cards.set(k, { ready: true, c: l.canvas }); }));
 }
-/* how many photos are at least half visible or have passed, as a fraction, and the pcs total they add up to */
-export function progress(t) { const mid = BOT - LANE * .5; let n = 0; const r = roll(t); for (const q of R.tiles) { const y = START[q.i] + q.k * PITCH - r; if (y <= mid) n++; } return n / R.count; }
+/* share of the photos that are at least half visible or have passed */
+export function progress(t) { const r = roll(t); let n = 0; for (const q of R.order) { if (q.y - r + q.h * .5 <= BOT) n++; else break; } return n / R.count; }
 export function totalAt(f) { const u = f * R.n, i = Math.floor(u + 1e-6); return i <= 0 ? 0 : R.cum[Math.min(i, R.n) - 1]; }
 
 const num = new Map(); function digitsBlock(s, h) { const k = s + h; if (!num.has(k)) num.set(k, block(s, { x: 0, y: 0, W: h * .72, h, seed: 3, stem: .35, bar: .2, sp: .1 })); return num.get(k); }
@@ -54,7 +56,7 @@ export function result(x, t) {
   /* photo lanes */
   const inX = [0, 1, 2].map(i => seg(t, .95 + i * .2, 1.85 + i * .2, E.out4));
   x.save(); x.beginPath(); x.rect(0, TOP, W, BOT - TOP); x.clip();
-  if (t > .9 && t < T1 + .1) { const r = roll(t); for (const q of R.tiles) { const y = Math.round(START[q.i] + q.k * PITCH - r); if (y > BOT || y < TOP - LANE) continue; const X = Math.round(X0 + q.i * PITCH + (1 - inX[q.i]) * (W - q.i * 300)), c = card(q.photo); if (X > W) continue; if (c) x.drawImage(c.c, X, y); else { x.fillStyle = '#9AA2B0'; x.fillRect(X, y, LANE, LANE); } } }
+  if (t > .9 && t < T1 + .1) { const r = roll(t); for (const q of R.tiles) { const y = Math.round(q.y - r); if (y > BOT || y < TOP - q.h) continue; const X = Math.round(X0 + q.i * PITCH + (1 - inX[q.i]) * (W - q.i * 300)), c = card(q.photo); if (X > W) continue; if (c) x.drawImage(c.c, X, y); else { x.fillStyle = '#9AA2B0'; x.fillRect(X, y, LANE, q.h); } } }
   x.restore();
   /* the number */
   if (band > 0) {
