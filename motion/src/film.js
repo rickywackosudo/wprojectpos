@@ -3,11 +3,11 @@ import { clamp, lerp, inv, E, seg, rng, rgba } from './util.js';
 import { W, H, TAU, A, layer, load, dual, dots, crops, strip } from './core.js';
 import * as P from './pages.js';
 import { block } from './type.js';
-import { result, loadPhotos, prepare, R } from './result.js';
+import { result, loadPhotos, prepare, tail, R, X0, PITCH, GAP } from './result.js';
 import { closing } from './closing.js';
 export const DUR = 55, FPS = 60;
 // name, start, length (process and result overlap by half a second, so the film is exactly 55 s)
-export const PAGES = [['opening', 0, 4], ['craft', 4, 4], ['art', 8, 4], ['precision', 12, 4], ['process', 16, 7.5], ['result', 23, 27], ['closing', 50, 5]];
+export const PAGES = [['opening', 0, 4], ['craft', 4, 4], ['art', 8, 4], ['precision', 12, 4], ['process', 16, 7.5], ['result', 23, 27], ['closing', 50, 5]];      // the end of the photo roll sets the last transition
 const DRAW = { opening: P.opening, craft: P.craft, art: P.art, precision: P.precision, process: P.process, result, closing };
 const c = layer(); document.body.appendChild(c.canvas); let la = null, lb = null, lm = null;
 const CROP = { opening: '#FFFFFF', craft: '#BFEFFF', art: '#DCC8FF', precision: '#F3D9FF', process: '#C9D0DC', result: '#3C4352', closing: '#FFFFFF' };
@@ -28,8 +28,8 @@ const TR = [
   { t: [15.72, 16.22], f(x, a, b, p, T) { const r = rng(Math.floor(T * 15) + 7), s = p < .46 ? a : b, k = Math.sin(clamp(p) * Math.PI) ** 1.3; put(x, s); let y = 0; while (y < H) { const h = 14 + r() * 150, on = r() < .82 * k, d = (r() - .5) * 1100 * k; if (on) { x.drawImage((r() < clamp((p - .25) * 2) ? b : a).canvas, 0, y, W, h, d, y, W, h); if (r() < .4) { x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = .75 * k; x.fillStyle = ['#FF2A62', '#2FD9FF', '#C8FF2A', '#8A3DFF'][Math.floor(r() * 4)]; x.fillRect(r() * W * .7, y, 200 + r() * 1500, h * (.2 + r() * .5)); x.restore(); } } y += h; } if (k > .3) { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .34 * k; x.drawImage(s.canvas, 26 * k, 0); x.restore(); } } },
   // 5 > 6  the light page is pushed in from the right
   { t: [23, 23.5], f(x, a, b, p) { const e = E.io5(p), X = Math.round((1 - e) * W); x.save(); x.translate(-Math.round(e * W * .34), 0); put(x, a); x.restore(); x.fillStyle = `rgba(0,0,0,${.45 * e})`; x.fillRect(0, 0, W, H); const g = x.createLinearGradient(X - 130, 0, X, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = g; x.fillRect(X - 130, 0, 130, H); x.drawImage(b.canvas, X, 0); x.fillStyle = '#FF3E78'; if (X > 0) x.fillRect(X, 0, 12, H); } },
-  // 6 > 7  three lanes roll the last page in
-  { t: [49.66, 50.3], f(x, a, b, p) { put(x, a); const n = 3, w = Math.ceil(W / n); for (let i = 0; i < n; i++) { const e = seg(p, (n - 1 - i) * .12, .74 + (n - 1 - i) * .12, E.io5), Y = Math.round((1 - e) * H); if (e <= 0) continue; if (Y > 0) { const g = x.createLinearGradient(0, Y - 70, 0, Y); g.addColorStop(0, 'rgba(20,24,34,0)'); g.addColorStop(1, 'rgba(20,24,34,.4)'); x.fillStyle = g; x.fillRect(i * w, Y - 70, w, 70); } x.drawImage(b.canvas, i * w, 0, w, H - Y, i * w, Y, w, H - Y); } } },
+  // 6 > 7  the last page follows the photos: three columns, each right below the last photo of its lane
+  { t: [49.66, 50.4], f(x, a, b, p, T) { put(x, a); const cx = [0, X0 + PITCH - GAP / 2, X0 + 2 * PITCH - GAP / 2, W]; for (let i = 0; i < 3; i++) { const Y = Math.max(0, Math.round(tail(i, T - 23))), l = cx[i], w = cx[i + 1] - l; if (Y >= H) continue; if (Y > 0) { const g = x.createLinearGradient(0, Y - 60, 0, Y); g.addColorStop(0, 'rgba(20,24,34,0)'); g.addColorStop(1, 'rgba(20,24,34,.35)'); x.fillStyle = g; x.fillRect(l, Y - 60, w, 60); } x.drawImage(b.canvas, l, 0, w, H - Y, l, Y, w, H - Y); } } },
 ];
 function half(x, ax, ay, bx, by, s) { x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); const Y = s > 0 ? -900 : H + 900; x.lineTo(bx, Y); x.lineTo(ax, Y); x.closePath(); }
 
@@ -41,6 +41,6 @@ export function draw(T) {
 }
 // test page: every letter and digit the film can use
 DRAW.specimen = x => { x.fillStyle = '#E4E7EC'; x.fillRect(0, 0, W, H); ['ABCDEFHIKL', 'NOPRSTUY-,', '0123456789', '987 312 508'].forEach((r, i) => { x.fillStyle = '#14161C'; for (const p of block(r, { x: 120, y: 80 + i * 330, w: 2300, h: 250, stem: .35, bar: .2 }).pieces) { x.beginPath(); p.pts.forEach(([a, b], n) => n ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); } }); };
-window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); this.ready = true; }, prepare: (T, s) => prepare(T - 23, s), draw,
+window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => prepare(T - 23, s), draw,
   async page(n, t) { if (n === 'result') await prepare(t); c.setTransform(1, 0, 0, 1, 0, 0); DRAW[n](c, t); crops(c, CROP[n]); }, canvas: c.canvas };
 film.init().catch(e => { document.title = 'ERR ' + e.stack; console.error(e); });

@@ -8,7 +8,7 @@ Every frame is a pure function of time, so any moment can be drawn on its own an
 | Opening | 0 - 4 | `src/pages.js` |
 | The Craft / The Art / The Precision | 4 - 16 | `src/pages.js` |
 | The Process | 16 - 23.5 | `src/pages.js` |
-| The Result (photo roll and pcs graph) | 23 - 50 | `src/result.js` |
+| The Result (photo roll with a small running total of works) | 23 - 50 | `src/result.js` |
 | Closing | 50 - 55 | `src/closing.js` |
 
 Timeline and transitions: `src/film.js`. Mat: `src/mat.js`. Block letters: `src/type.js`. Shared drawing: `src/core.js`. Bending of the
@@ -23,7 +23,7 @@ Photos and supplied artwork are **not** in this repository. They live in a work 
 <work>/photos/    001.jpg ... and photos.json
 ```
 
-`tools/assets/` holds the scripts that made `assets/`: `cutout.py` (background removal), `layers.py`, `tweezers_layers.py`, `texts.py`
+`tools/assets/` holds the scripts that made `assets/`: `cutout.py` (background removal), `mask_retouch.py`, `layers.py`, `tweezers_layers.py`, `texts.py`
 (text to outlines), `textures.py`, `logo.py`.
 
 ## Photos
