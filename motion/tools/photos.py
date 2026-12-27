@@ -1,6 +1,6 @@
 # Photo pipeline for the RESULT page. Originals are only read, never changed.
 #   python photos.py <folder with originals> <out folder> [--counts counts.json] [--preview]
-# 1. even brightness: every photo gets its own tone curve so all of them land on the same overall level
+# 1. even brightness: white is brought back to white, then every photo gets its own tone curve so all land on the same level
 # 2. square crop around the painted body, saved at the size the film draws it
 # 3. photos.json with the number of bodies (pcs) in each photo, taken from counts.json (file name -> pcs)
 import sys, os, json, re
@@ -19,7 +19,8 @@ Yof = lambda L: np.where(L > 8, ((L + 16) / 116) ** 3, L / 903.3)
 def level(L):                       # what the eye reads as "how bright is this photo": middle of the tones, extremes ignored
     a, b = np.percentile(L, [12, 88]); m = L[(L >= a) & (L <= b)]; return float(m.mean())
 def equalise(rgb, target=TARGET):
-    f = lin(rgb.astype(np.float32) / 255); Y = f @ M[1]; L = Lstar(Y); before = level(L)
+    f = lin(rgb.astype(np.float32) / 255); Y = f @ M[1]; before = level(Lstar(Y))
+    gain = float(np.clip(.9 / max(np.percentile(Y, 99.5), 1e-3), 1, 2.6)); f = f * gain; Y = Y * gain; L = Lstar(Y)      # underexposed: bring white back to white first
     lo, hi = .35, 2.8                # tone curve L' = 100 (L/100)^g keeps black black and white white
     for _ in range(26):
         g = (lo + hi) / 2; v = level(100 * (np.clip(L, 0, 100) / 100) ** g)
