@@ -6,7 +6,7 @@ import { block } from './type.js';
 import { result, loadPhotos, prepare, tail, R, X0, PITCH, GAP } from './result.js';
 import { closing, closingPortrait } from './closing.js';
 import { loadMascot, figure, sticker } from './mascot.js';
-import { guest, loadGuest, prepareGuest } from './guest.js';
+import { guest, loadGuest, prepareGuest, bubbleStyle } from './guest.js';
 import { openingGlass, craftGlass, loadGlass } from './glass.js';
 import { openingClean, craftClean, loadClean, poolWipe } from './contour.js';
 export const DUR = 55, FPS = 60;
@@ -52,6 +52,8 @@ DRAW.glass1 = openingGlass; DRAW.glass2 = craftGlass;
 window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); await loadGuest(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => Promise.all([prepare(T - 23, s), prepareGuest(T - 23, s)]), draw,
   /* slides 1 and 2 in the original style with another set of headline letters: 'slit' or 'blade' */
   letters: n => P.useLetters(n),
+  /* speech bubbles: 'putih' (white paper) or 'warna' (coloured paper, dark shading) */
+  bubble: bubbleStyle,
   /* the glass style for slides 1 and 2: await film.glass() once, then draw as usual */
   async glass() { await loadGlass(); DRAW.opening = openingGlass; DRAW.craft = craftGlass; },
   /* the clean contour style for slides 1 and 2 */

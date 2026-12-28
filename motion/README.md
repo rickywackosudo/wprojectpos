@@ -79,6 +79,7 @@ at second 25, plays once and leaves on the last column. Without `<work>/clip` th
 
 Its speech bubbles are folded paper strips after the client's sketch and say thank you in seven languages, one at a time on the gestures of the clip: `SAY` in `src/guest.js` holds the times and
 colours, `c1` to `c7` in `tools/assets/texts.py` the words.
+White paper with coloured dots is the default; `--warna` in `shot.mjs` and `render.mjs` draws coloured paper with dark shading and white letters.
 
 `src/mascot.js` can also draw the mascot's 3D file (`<work>/assets/maskot.glb`) live with ink lines and halftone; only the test page `mascot` uses it.
 
