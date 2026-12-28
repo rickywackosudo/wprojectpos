@@ -6,13 +6,14 @@ import { block } from './type.js';
 import { result, loadPhotos, prepare, tail, R, X0, PITCH, GAP } from './result.js';
 import { closing } from './closing.js';
 import { openingGlass, craftGlass, loadGlass } from './glass.js';
+import { openingClean, craftClean, loadClean, poolWipe } from './contour.js';
 export const DUR = 55, FPS = 60;
 // name, start, length (process and result overlap by half a second, so the film is exactly 55 s)
 export const PAGES = [['opening', 0, 4], ['craft', 4, 4], ['art', 8, 4], ['precision', 12, 4], ['process', 16, 7.5], ['result', 23, 27], ['closing', 50, 5]];      // the end of the photo roll sets the last transition
 const DRAW = { opening: P.opening, craft: P.craft, art: P.art, precision: P.precision, process: P.process, result, closing };
 const c = layer(); document.body.appendChild(c.canvas); let la = null, lb = null, lm = null;
 const CROP = { opening: '#FFFFFF', craft: '#BFEFFF', art: '#DCC8FF', precision: '#F3D9FF', process: '#C9D0DC', result: '#3C4352', closing: '#FFFFFF' };
-function page(x, i, T) { const [n, s] = PAGES[i]; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; DRAW[n](x, T - s); crops(x, CROP[n]); x.restore(); }
+function page(x, i, T) { const [n, s] = PAGES[i]; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; DRAW[n](x, T - s); if (CROP[n]) crops(x, CROP[n]); x.restore(); }
 const put = (x, l) => x.drawImage(l.canvas, 0, 0);
 
 /* ---------- transitions: a is the page that leaves, b the page that arrives, p runs 0..1 ---------- */
@@ -46,5 +47,7 @@ DRAW.glass1 = openingGlass; DRAW.glass2 = craftGlass;
 window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => prepare(T - 23, s), draw,
   /* the glass style for slides 1 and 2: await film.glass() once, then draw as usual */
   async glass() { await loadGlass(); DRAW.opening = openingGlass; DRAW.craft = craftGlass; },
+  /* the clean contour style for slides 1 and 2 */
+  async clean() { await loadClean(); DRAW.opening = openingClean; DRAW.craft = craftClean; CROP.opening = CROP.craft = null; TR[0] = { t: [3.48, 4.32], f: poolWipe }; },
   async page(n, t) { if (n === 'result') await prepare(t); c.setTransform(1, 0, 0, 1, 0, 0); DRAW[n](c, t); crops(c, CROP[n] ?? '#FFFFFF'); }, canvas: c.canvas };
 film.init().catch(e => { document.title = 'ERR ' + e.stack; console.error(e); });

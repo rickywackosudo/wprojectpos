@@ -54,11 +54,12 @@ export function craft(x, t) {
   strip(x, { y: 1192, size: 104, bg: dual(x, -1600, 0, 1600, 0, ['#FF3E78', '#FF3E78', '#FF6FB4'], t * .1, 1.2), roll: t * 230 });
   maskOf(x, t, true);
 }
+// where the mask hangs at time t; still = true gives its resting place
+export const maskPose = (t, still = false) => { const q = still ? 1 : seg(t, .1, .95, E.expo), w = still ? 0 : 1; return { ax: 1150, ay: 560, s: .83 * lerp(1.12, 1, q), a: (47 + (1 - q) * 14 + w * Math.sin(t * 1.15) * 1.7) * D, px: 2092 + (1 - q) * 620, py: 652 + w * Math.sin(t * 1.35) * 11 }; };
 export function maskOf(x, t, marks = false) {
-  const acc = '#38F0FF';
-  const q = seg(t, .1, .95, E.expo), m = { ax: 1150, ay: 560, s: .83 * lerp(1.12, 1, q), a: (47 + (1 - q) * 14 + Math.sin(t * 1.15) * 1.7) * D, px: 2092 + (1 - q) * 620, py: 652 + Math.sin(t * 1.35) * 11 };
+  const acc = '#38F0FF', m = maskPose(t);
   putShadow(x, A.img.mask, m, 34, 58, .62, 30, '#010512');
-  if (marks) hud(x, [[1604, 404], [1604, 300], [1668, 236], [1900, 236]], acc, seg(t, .7, 1.2), 3, 54); hud(x, [[2480, 1010], [2480, 900], [2440, 860]], '#FF3E78', seg(t, .9, 1.3), 3); if (marks) plus(x, 1640, 960, 13, acc);
+  if (marks) { hud(x, [[1604, 404], [1604, 300], [1668, 236], [1900, 236]], acc, seg(t, .7, 1.2), 3, 54); hud(x, [[2480, 1010], [2480, 900], [2440, 860]], '#FF3E78', seg(t, .9, 1.3), 3); plus(x, 1640, 960, 13, acc); }
   const f = place(m), n = t * 1.7; warp(x, 1340, -120, [{ img: A.img.mask, ph: t * 2.3, amt: 1, fn: (u, v) => { const st = clamp((880 - u) / 420) , lo = clamp((u - 1300) / 500) * clamp((v - 720) / 260); return f(u + Math.sin(n + v / 150) * 7 * st + Math.sin(n * 1.2 + v / 90) * 9 * lo, v + Math.cos(n + u / 170) * 9 * st); } }]);
   const gl = clamp(Math.sin((t - .6) * 1.6)) ** 3; if (gl > .01) { const [gx, gy] = f(1700, 400); glint(x, gx, gy, 300 * gl, '#FF7ACB', gl); }
 }

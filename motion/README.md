@@ -53,3 +53,8 @@ concat demuxer, so a new photo only needs the middle part again.
 
 `src/glass.js` draws slides 1 and 2 on frosted glass: `--glass` in `shot.mjs` and `render.mjs` turns it on. Its lettering comes from
 `tools/assets/texts_glass.py`, which takes any two font files. Hubot Sans Expanded and Archivo Expanded stand in for the licensed fonts.
+
+## Clean style
+
+`src/contour.js` draws slides 1 and 2 as a contour map: `--clean` in `shot.mjs` and `render.mjs`. The lines are level lines of a distance
+field that starts at the words, the silhouette of the mask and the ART IN MOTION line. Lettering: `tools/assets/texts_clean.py` (Inter Tight, DM Mono).
