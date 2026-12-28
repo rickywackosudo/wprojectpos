@@ -10,12 +10,12 @@ class F:
         s.tt = TTFont(f'{fd}/{file}'); s.gs = s.tt.getGlyphSet(); s.upm = s.tt['head'].unitsPerEm; s.k = 1000 / s.upm
         s.hb = hb.Font(hb.Face(open(f'{fd}/{file}', 'rb').read())); s.order = s.tt.getGlyphOrder(); s.cmap = s.tt.getBestCmap()
         s.cap = getattr(s.tt['OS/2'], 'sCapHeight', 700) * s.k
-    def line(s, text, ls=0):
+    def line(s, text, ls=0, ws=0):                       # ls: letter spacing, ws: extra word space (em)
         buf = hb.Buffer(); buf.add_str(text); buf.guess_segment_properties(); hb.shape(s.hb, buf, {'kern': True, 'liga': ls == 0})
         x = 0; d = []
         for i, p in zip(buf.glyph_infos, buf.glyph_positions):
             pen = SVGPathPen(s.gs, ntos=lambda v: f'{v:.1f}'.rstrip('0').rstrip('.')); s.gs[s.order[i.codepoint]].draw(TransformPen(pen, (s.k, 0, 0, -s.k, x + p.x_offset * s.k, -p.y_offset * s.k)))
-            d.append(pen.getCommands()); x += p.x_advance * s.k + ls * 1000
+            d.append(pen.getCommands()); x += p.x_advance * s.k + ls * 1000 + (ws * 1000 if text[i.cluster] == ' ' else 0)
         return dict(d=''.join(d), w=round(x - ls * 1000, 1), cap=round(s.cap, 1))
     def vertical(s, text, ls=0):
         # upright glyphs stacked downwards; the long dash turns into a vertical bar
@@ -29,7 +29,7 @@ class F:
         return dict(d=''.join(d), h=round(y - ls * 1000, 1), w=1000)
 fonts = {k: F(v) for k, v in dict(banner='ArchivoBanner.ttf', x8='ArchivoX800.ttf', x6='ArchivoX600.ttf', n6='ArchivoN600.ttf', m5='JBMono500.ttf', m7='JBMono700.ttf', j7='NotoJP700.ttf', j9='NotoJP900.ttf', dela='DelaJP.ttf', a8='ArchivoN800.ttf', k9='NotoJP900k.ttf', s9='NotoSC900.ttf', r9='NotoKR900.ttf').items()}
 T = {}
-def add(id, f, text, ls=0): T[id] = fonts[f].line(text, ls)
+def add(id, f, text, ls=0, ws=0): T[id] = fonts[f].line(text, ls, ws)
 for k, v in dict(art='ART IN MOTION', journey='THE JOURNEY', final='THE FINAL TOUCH', create='CREATE BEYOND LIMITS').items(): add(k, 'banner', v, -.03)
 for k, v in dict(b_art='BEYOND IMAGINATION, BROUGHT TO LIFE.', b_journey='FROM CONCEPT TO CREATION, FROM VISION TO REALITY', b_final='EVERY DETAIL COMES TOGETHER', b_thanks='THANKS 2026').items(): add(k, 'm7', v, .1)
 add('b_jp', 'j7', 'ミニ四駆', .3)
@@ -46,8 +46,8 @@ def ink(f, text):
         if ch == ' ': continue
         p = BoundsPen(F_.gs); F_.gs[F_.cmap[ord(ch)]].draw(p); ys += [-p.bounds[3] * F_.k, -p.bounds[1] * F_.k]
     return [round(min(ys), 1), round(max(ys), 1)]
-for k, (f, v, ls) in dict(c1=('k9', 'ありがとう', 0), c2=('s9', '谢谢', .02), c3=('r9', '감사합니다', 0), c4=('a8', 'Terima kasih', 0), c5=('a8', 'Hatur nuhun', 0), c6=('a8', 'Thank you', 0), c7=('a8', 'Suwun', 0)).items():
-    add(k, f, v, ls)
+for k, (f, v, ls) in dict(c1=('k9', 'ありがとう', 0), c2=('s9', '谢谢', .02), c3=('r9', '감사합니다', 0), c4=('a8', 'Terima kasih', .008), c5=('a8', 'Hatur nuhun', .008), c6=('a8', 'Thank you', .008), c7=('a8', 'Suwun', .008)).items():
+    add(k, f, v, ls, .1)                              # the letters carry an ink outline, which eats into the word space
     if f != 'a8': T[k]['b'] = ink(f, v)
 for i in range(1, 8): add(f'n{i}', 'm7', f'{i:02d}', .06)
 for id, s in dict(jp1='ミニ四駆', jp2='グレードアップパーツ', jp3='タミヤ', jp4='カスタムペイント').items():
