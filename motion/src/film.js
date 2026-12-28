@@ -4,7 +4,7 @@ import { W, H, TAU, A, layer, load, dual, dots, crops, strip } from './core.js';
 import * as P from './pages.js';
 import { block } from './type.js';
 import { result, loadPhotos, prepare, tail, R, X0, PITCH, GAP } from './result.js';
-import { closing } from './closing.js';
+import { closing, closingPortrait } from './closing.js';
 import { loadMascot, figure, sticker } from './mascot.js';
 import { guest, loadGuest, prepareGuest } from './guest.js';
 import { openingGlass, craftGlass, loadGlass } from './glass.js';
@@ -47,6 +47,7 @@ export function draw(T) {
 DRAW.specimen = x => { x.fillStyle = '#E4E7EC'; x.fillRect(0, 0, W, H); ['ABCDEFHIKL', 'NOPRSTUY-,', '0123456789', '987 312 508'].forEach((r, i) => { x.fillStyle = '#14161C'; for (const p of block(r, { x: 120, y: 80 + i * 330, w: 2300, h: 250, stem: .35, bar: .2 }).pieces) { x.beginPath(); p.pts.forEach(([a, b], n) => n ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); } }); };
 // test page: the mascot in its original look (top) and in the look of the film (bottom)
 DRAW.mascot = x => { x.fillStyle = '#D9DDE4'; x.fillRect(0, 0, W, H); const K = [['Diam', .5, -.3], ['Lambai', 1.2, -.35], ['Lari', .2, -1.1], ['Loncat', 1.0, -.3]]; K.forEach(([c, t, y], i) => { x.drawImage(figure([[c, t, 1]], { yaw: y, px: 600, raw: true }), i * 640 - 70, -46, 780, 780); x.drawImage(sticker(figure([[c, t, 1]], { yaw: y, px: 600 })), i * 640 - 70, 660, 780, 780); }); };
+DRAW.portrait = closingPortrait;
 DRAW.glass1 = openingGlass; DRAW.glass2 = craftGlass;
 window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); await loadGuest(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => Promise.all([prepare(T - 23, s), prepareGuest(T - 23, s)]), draw,
   /* slides 1 and 2 in the original style with another set of headline letters: 'slit' or 'blade' */

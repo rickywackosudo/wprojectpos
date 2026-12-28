@@ -2,7 +2,9 @@
 import { clamp, lerp, inv, E, seg, rng, hex, rgba, f1 } from './util.js';
 import { matParts } from './mat.js';
 import { piecePath } from './type.js';
-export const W = 2560, H = 1440, TAU = Math.PI * 2;
+// film.html?portrait turns the canvas upright (1440 x 2560) for single pictures
+const UP = new URLSearchParams(location.search).has('portrait');
+export const W = UP ? 1440 : 2560, H = UP ? 2560 : 1440, TAU = Math.PI * 2;
 export const A = { T: {}, G: {}, img: {} };
 
 export function layer(w = W, h = H) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; return x; }
