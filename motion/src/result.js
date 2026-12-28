@@ -4,7 +4,7 @@ import { W, H, TAU, layer, dual, text, matLines, ground, vignette, strip, frame 
 import { block } from './type.js';
 import { TH } from './pages.js';
 const D = Math.PI / 180, INK = '#14161C', PINK = '#E8175A';
-export const LANE = 770, GAP = 28, PITCH = LANE + GAP, X0 = 96, TOP = 136, BOT = 1218, T0 = 1.8, T1 = 27.25, START = [850, 926, 1002], LAG = [0, .07, .14];
+export const LANE = 770, GAP = 28, PITCH = LANE + GAP, X0 = 96, TOP = 136, BOT = 1218, T0 = 1.8, T1 = 27.25, START = [850, 926, 1002], LAG = [0, .07, .14], DONE = 25.2;      // DONE: the count is complete here and rests before the next page covers it
 export const R = { photos: [], tiles: [], order: [], cum: [], end: [], n: 0, total: 0, preview: false, exit: [27, 27.4] };
 
 // photos.json: { preview, items: [{ src, w, h, pcs }] }   w and h give the shape of the card; all cards are LANE wide
@@ -15,7 +15,9 @@ export async function loadPhotos(base = '/photos/', slots = 177) {
   R.end = end; profile();
   // the graph adds up the bodies of every photo at the moment the photo is half visible
   for (const q of R.tiles) q.t = when((q.y + q.h * .5 - BOT) / end[q.i]) + LAG[q.i];
-  R.order = [...R.tiles].sort((a, b) => a.t - b.t); R.cum = []; let c = 0; for (const q of R.order) { c += R.photos[q.photo].pcs; R.cum.push(c); } R.total = c;
+  R.order = [...R.tiles].sort((a, b) => a.t - b.t); R.cum = []; let c = 0; for (const q of R.order) { c += R.photos[q.photo].pcs; R.cum.push(c); }
+  // photos.json may name the real total of works; the count then runs faster and ends exactly there
+  R.total = j.total ?? c; R.cum = R.cum.map(v => Math.round(v * R.total / c)); const a0 = R.order[0].t, a1 = R.order[N - 1].t; for (const q of R.order) q.c = a0 + (q.t - a0) * (DONE - a0) / (a1 - a0);
   R.exit = [Math.min(...end.map((e, i) => when((e - H) / e) + LAG[i])), T1 + Math.max(...LAG)];
 }
 /* the roll, 0..1: speed ramps up, breathes a little and comes to rest at T1, when the next page has followed the last photos in */
@@ -35,7 +37,7 @@ export async function prepare(t, span = 0) {        // make sure every photo vis
   for (const k of [...cards.keys()]) if (!need.has(k) && cards.size > 40) cards.delete(k);
   await Promise.all([...need].map(async k => { if (cards.get(k)?.ready) return; const im = new Image(); im.src = R.base + R.photos[k].src; await im.decode(); const q = R.photos[k], K = Math.round(LANE * (q.h ?? 1) / (q.w ?? 1)), l = layer(LANE, K), s = Math.max(LANE / im.width, K / im.height), w = im.width * s, h = im.height * s; l.imageSmoothingQuality = 'high'; l.beginPath(); l.moveTo(C, 0); l.lineTo(LANE, 0); l.lineTo(LANE, K - C); l.lineTo(LANE - C, K); l.lineTo(0, K); l.lineTo(0, C); l.closePath(); l.clip(); l.drawImage(im, (LANE - w) / 2, (K - h) / 2, w, h); cards.set(k, { ready: true, c: l.canvas }); }));
 }
-const seen = t => { let a = 0, b = R.order.length; while (a < b) { const m = (a + b) >> 1; if (R.order[m].t <= t) a = m + 1; else b = m; } return a; };
+const seen = t => { let a = 0, b = R.order.length; while (a < b) { const m = (a + b) >> 1; if (R.order[m].c <= t) a = m + 1; else b = m; } return a; };
 
 const num = new Map(); function digitsBlock(s, h) { const k = s + h; if (!num.has(k)) num.set(k, block(s, { x: 0, y: 0, W: h * .8, h, seed: 3, stem: .36, sp: .1 })); return num.get(k); }
 function drawBlock(x, b, X, Y, s, fill) { x.save(); x.translate(X, Y); x.scale(s, s); x.fillStyle = fill; for (const p of b.pieces) { x.beginPath(); p.pts.forEach(([a, c], i) => i ? x.lineTo(a, c) : x.moveTo(a, c)); x.closePath(); x.fill(); } x.restore(); return b.w * s; }

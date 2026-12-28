@@ -37,7 +37,8 @@ falls off, how strong it is and what tint it has (`light.py`). Every photo is ev
 colour each, the painted bodies keep theirs, and empty mat around the bodies is trimmed. New photos are added by running it again.
 
 `photos.counts.json` holds the number of works in photos that show more than one (`pcs`), the photos that were checked and show one
-(`checked`), photos to leave out (`skip`), the first and last three of the roll, and photos that keep a fixed frame (`full`).
+(`checked`), photos to leave out (`skip`), the real total of works when it is higher than what the photos show (`total`: the count then runs
+faster and ends exactly there), the first and last three of the roll, and photos that keep a fixed frame (`full`).
 
 ## Stills and render
 
@@ -76,7 +77,7 @@ On the photo page the mascot plays the client's own green screen clip. `tools/cl
 border and writes one transparent frame per video frame; the colours of the figure stay as they are. `src/guest.js` places it: it is slapped on
 at second 25, plays once and leaves on the last column. Without `<work>/clip` the page simply has no mascot.
 
-Its speech bubbles say thank you in seven languages, one at a time on the gestures of the clip: `SAY` in `src/guest.js` holds the times and
+Its speech bubbles are folded paper strips after the client's sketch and say thank you in seven languages, one at a time on the gestures of the clip: `SAY` in `src/guest.js` holds the times and
 colours, `c1` to `c7` in `tools/assets/texts.py` the words.
 
 `src/mascot.js` can also draw the mascot's 3D file (`<work>/assets/maskot.glb`) live with ink lines and halftone; only the test page `mascot` uses it.

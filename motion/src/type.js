@@ -65,7 +65,8 @@ const L = {
     [[0, a], [0, k], [k, 0], [w - k, 0], [w, k], [w, a], [s + g, a], [s + g, u], [w - s, u], [w - s, b], [s, b], [s, a]],
     [[0, c], [w - s - g, c], [w - s - g, v], [s, v], [s, h - b], [w - s, h - b], [w - s, c], [w, c], [w, h - k], [w - k, h], [k, h], [0, h - k]]]; },
   '9': ({ w, h, s, b, g, k }) => { const u = (h - b) / 2, v = (h + b) / 2; return [[[s + g, 0], [w - k, 0], [w, k], [w, h - k], [w - k, h], [0, h], [0, h - b], [w - s, h - b], [w - s, b], [s + g, b]], [[0, k], [k, 0], [s, 0], [s, u], [w - s - g, u], [w - s - g, v], [k, v], [0, v - k]]]; },
-  '6': ({ w, h, s, b, g, k }) => { const u = (h - b) / 2, v = (h + b) / 2; return [[[k, 0], [w, 0], [w, b], [s, b], [s, h - b], [w - s - g, h - b], [w - s - g, h], [k, h], [0, h - k], [0, k]], [[s + g, u], [w - k, u], [w, u + k], [w, h - k], [w - k, h], [w - s, h], [w - s, v], [s + g, v]]]; },
+  // the closed half is larger than the open one, so a small 6 is never taken for a G
+  '6': ({ w, h, s, b, g, k }) => { const m = h * .36, c = b * .82, e = h - b * .9; return [[[k, 0], [w * .9, 0], [w * .9, b * .92], [s, b * .92], [s, e], [w - s - g, e], [w - s - g, h], [k, h], [0, h - k], [0, k]], [[s - 1, m], [w - k, m], [w, m + k], [w, h - k], [w - k, h], [w - s, h], [w - s, m + c], [s - 1, m + c]]]; },
 };
 const REL = { A: 1.04, R: 1.02, N: 1.04, O: 1.02, E: .92, F: .9, L: .88, T: .98, K: 1.02, '1': .84, '-': .6, D: 1.02 };
 

@@ -71,5 +71,5 @@ if __name__ == '__main__':
         info = list(ex.map(lit, names)); K = list(ex.map(card, [(i['n'], i['mat']) for i in info]))
     seq = order(K); D = os.path.join(A.film, 'photos'); shutil.rmtree(D, ignore_errors=True); os.makedirs(D)
     for i, q in enumerate(seq, 1): shutil.copy(P('cards', q['n'] + '.jpg'), os.path.join(D, f'{i:03d}.jpg'))
-    json.dump(dict(preview=False, items=[dict(src=f'{i:03d}.jpg', file=q['n'], w=q['w'], h=q['h'], pcs=q['pcs']) for i, q in enumerate(seq, 1)]), open(os.path.join(D, 'photos.json'), 'w'), indent=0)
+    json.dump(dict(preview=False, **({'total': C['total']} if 'total' in C else {}), items=[dict(src=f'{i:03d}.jpg', file=q['n'], w=q['w'], h=q['h'], pcs=q['pcs']) for i, q in enumerate(seq, 1)]), open(os.path.join(D, 'photos.json'), 'w'), indent=0)
     miss = [q['n'] for q in seq if q['n'] not in C['pcs'] and q['n'] not in C.get('checked', [])]; print(len(seq), 'photos', sum(q['pcs'] for q in seq), 'works', f'({len(miss)} photos counted as 1 without a look)' if miss else '')
