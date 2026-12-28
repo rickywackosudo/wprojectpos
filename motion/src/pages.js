@@ -32,7 +32,13 @@ const tag = (x, id, t, y = 1032, col = '#fff') => { const p = seg(t, .55, 1.05, 
 /* ---------- 1. opening ---------- */
 const L1 = ['ONE YEAR,', 'COUNTLESS', 'CREATIONS'].map((s, i) => block(s, { x: 190, y: 262 + i * 310, w: 1990, h: 274, seed: i + 1, stem: .36 }));
 // headline letters of slides 1 and 2; film.letters(name) swaps them for one of the drawn sets
-export const HEAD = { one: L1, craft: null, wear: .7 };
+export const HEAD = { one: L1, craft: null, art: null, prec: null, proc: null, steps: null, jp: null, wear: .7 };
+// the same letters without stretching: one proportion (width .8 of the height) for every word, only the size changes
+export function useEven() {
+  const Q = .8, ln = (s, x, y, h, seed) => block(s, { x, y, W: h * Q, h, seed, stem: .36 }), two = (word, h, seed, end = 938, g = 40, x = LX) => [ln('THE', x, end - h * 2 - g, h, seed), ln(word, x, end - h, h, seed + 1)];
+  HEAD.one = ['ONE YEAR,', 'COUNTLESS', 'CREATIONS'].map((s, i) => ln(s, 190, 270 + i * 305, 261, i + 1)); HEAD.craft = two('CRAFT', 300, 4); HEAD.art = two('ART', 300, 6); HEAD.prec = two('PRECISION', 206, 8, 938, 32); HEAD.proc = two('PROCESS', 156, 11, 812, 26);
+  HEAD.jp = { craft: 254, art: 254, prec: 450, proc: 430 }; HEAD.steps = STEPS.map((q, i) => ({ no: [ln(q.no, PX + 70, PY + 165, 322, 20 + i)], tt: [ln(q.word, PX + 70, PY + PHH - 212, 118, 30 + i)] }));
+}
 export async function useLetters(name) {
   HEAD.wear = .42; await loadLetters(); const wide = name === 'slit', g = 40; let y = 262; HEAD.one = ['ONE YEAR,', 'COUNTLESS', 'CREATIONS'].map((s, i) => { const l = letters(name, s, { x: 190, y, w: wide ? 1990 : 1745, seed: i + 1 }); y += l.h + g; return l; });
   const over = y - g - 1156; if (over > 0) HEAD.one = HEAD.one.map((l, i) => letters(name, ['ONE YEAR,', 'COUNTLESS', 'CREATIONS'][i], { x: 190, y: l.y - over / 2, w: l.w, seed: i + 1 }));
@@ -55,7 +61,7 @@ const L2 = cap('CRAFT', 4), L3 = cap('ART', 6), L4 = cap('PRECISION', 8);
 export function craft(x, t) {
   const cam = { x: 128 + t * 1.1, y: 118 + t * .4, z: 8.1 + t * .05, r: (2.4 - t * .14) * D }, th = TH.craft, acc = '#38F0FF';
   ground(x, th, .42, .46); matLines(x, th, cam); vignette(x, .62, '#020824', .34, .8); ghost(x, 'jp1v', 2312, 168 - t * 14, 286, '#38F0FF', .3, t);
-  frame(x, { col: '#BFEFFF', acc, no: 'n2', jp: 'jp2' }); jpRow(x, 'jp1', acc, t);
+  frame(x, { col: '#BFEFFF', acc, no: 'n2', jp: 'jp2' }); jpRow(x, 'jp1', acc, t, HEAD.jp?.craft);
   paintType(x, HEAD.craft ?? L2, { cols: ['#FF2A62', '#FF2A62', '#FF6432', '#FF3FA8'], phase: .06 + t * .05, freq: .62, ht: '#7A12E8', htf: (X, y) => clamp((X - 1150) / 1900 + (y - 700) / 560 + .12 * Math.sin(t * .8), 0, .56), tIn: .12, showCuts: true, cutCol: acc, light: map(t, 1.0, 2.4, 0, 1), shadow: 'rgba(2,8,40,.5)', lineInk: '#0A0F4A', lineA: .42 }, t, { th, cam });
   tag(x, 't_craft', t);
   strip(x, { y: 1192, size: 104, bg: dual(x, -1600, 0, 1600, 0, ['#FF3E78', '#FF3E78', '#FF6FB4'], t * .1, 1.2), roll: t * 230 });
@@ -85,10 +91,10 @@ function spray(x, X, Y, ang, t, on, len, col, hi) {
 export function art(x, t) {
   const cam = { x: 232 + t * 1.1, y: 176 - t * .5, z: 7.9 + t * .05, r: (-2.6 + t * .14) * D }, th = TH.art, acc = '#D8FF2A';
   ground(x, th, .42, .46); matLines(x, th, cam); vignette(x, .66, '#05010F', .32, .8); ghost(x, 'jp3v', 2300, 168 - t * 14, 300, '#A56BFF', .42, t + 2);
-  frame(x, { col: '#DCC8FF', acc, no: 'n3', jp: 'jp3' }); jpRow(x, 'jp2', acc, t);
+  frame(x, { col: '#DCC8FF', acc, no: 'n3', jp: 'jp3' }); jpRow(x, 'jp2', acc, t, HEAD.jp?.art);
   // "every body is a blank canvas": the letters start unpainted, the spray colours them from the right
   const fr = lerp(1900, -500, seg(t, .75, 2.35, E.sine)), lime = dual(x, LX, 940, LX + CW, 300, ['#E6FF2E', '#C9FF1F', '#3DF5B0'], t * .06, .7);
-  paintType(x, L3, { cols: ['#F2ECFF', '#D9C9FF'], phase: .1, freq: .6, ht: lime, htf: (X, y) => clamp((X - fr - (y - 600) * .25) / 420, 0, 1) * 1.02, dot: 16, tIn: .12, showCuts: true, cutCol: '#A56BFF', light: map(t, 2.3, 3.5, 0, 1), shadow: 'rgba(4,0,18,.55)', lineInk: '#2A0F5C', lineA: .42, wear: .8 }, t, { th, cam });
+  paintType(x, HEAD.art ?? L3, { cols: ['#F2ECFF', '#D9C9FF'], phase: .1, freq: .6, ht: lime, htf: (X, y) => clamp((X - fr - (y - 600) * .25) / 420, 0, 1) * 1.02, dot: 16, tIn: .12, showCuts: true, cutCol: '#A56BFF', light: map(t, 2.3, 3.5, 0, 1), shadow: 'rgba(4,0,18,.55)', lineInk: '#2A0F5C', lineA: .42, wear: .8 }, t, { th, cam });
   tag(x, 't_art', t);
   strip(x, { y: 1192, size: 104, bg: dual(x, -1600, 0, 1600, 0, ['#FFE50A', '#FFE50A', '#FFF87A'], t * .1, 1.2), roll: t * 230 });
   const q = seg(t, .08, .85, E.expo), N1 = noise1(3), N2 = noise1(9), on = seg(t, .62, .8) * (1 - seg(t, 3.55, 3.75)), m = { ax: 1960, ay: 1080, s: .9, a: (8 + (1 - q) * -10 + N1(t * 1.1) * 1.1 + Math.sin(t * 1.5) * .7) * D, px: 2572 + (1 - q) * 900 + N2(t * 1.3) * 8 + on * Math.sin(t * 90) * .7, py: 1482 + N1(t * 1.2 + 40) * 9 }, f = place(m);
@@ -103,8 +109,8 @@ export function art(x, t) {
 export function precision(x, t) {
   const cam = { x: 292 - t * 1.0, y: 108 + t * .4, z: 8.3 + t * .05, r: (2.2 + t * .12) * D }, th = TH.prec, acc = '#5CFFE7';
   ground(x, th, .42, .46); matLines(x, th, cam); vignette(x, .6, '#12033A', .34, .8); ghost(x, 'jp1v', 2312, 168 - t * 14, 286, '#F0B8FF', .3, t + 4);
-  frame(x, { col: '#F3D9FF', acc, no: 'n4', jp: 'jp1' }); jpRow(x, 'jp3', acc, t);
-  paintType(x, L4, { cols: ['#4DFFE4', '#4DFFE4', '#A8FFD0', '#6FD6FF'], phase: .05 + t * .06, freq: .7, ht: '#1B7BFF', htf: (X, y) => clamp((X - 1150) / 1300 + (y - 650) / 560 + .14 * Math.sin(t * .9), 0, .66), tIn: .12, stag: .022, showCuts: true, cutCol: '#fff', light: map(t, 1.0, 2.4, 0, 1), shadow: 'rgba(24,4,74,.55)', lineInk: '#1B0A5C', lineA: .42 }, t, { th, cam });
+  frame(x, { col: '#F3D9FF', acc, no: 'n4', jp: 'jp1' }); jpRow(x, 'jp3', acc, t, HEAD.jp?.prec);
+  paintType(x, HEAD.prec ?? L4, { cols: ['#4DFFE4', '#4DFFE4', '#A8FFD0', '#6FD6FF'], phase: .05 + t * .06, freq: .7, ht: '#1B7BFF', htf: (X, y) => clamp((X - 1150) / 1300 + (y - 650) / 560 + .14 * Math.sin(t * .9), 0, .66), tIn: .12, stag: .022, showCuts: true, cutCol: '#fff', light: map(t, 1.0, 2.4, 0, 1), shadow: 'rgba(24,4,74,.55)', lineInk: '#1B0A5C', lineA: .42 }, t, { th, cam });
   tag(x, 't_prec', t);
   strip(x, { y: 1192, size: 104, bg: dual(x, -1600, 0, 1600, 0, ['#FFD60A', '#FFD60A', '#FFF06A'], t * .1, 1.2), roll: t * 230 });
   const q = seg(t, .1, .9, E.expo), b = { ax: 1900, ay: 1100, s: .95, a: 7 * D, px: 2574, py: 1504 }, tp = { ...b, px: b.px + (1 - seg(t, .05, .75, E.expo)) * 900 }, g = place(tp);
@@ -121,21 +127,21 @@ export function precision(x, t) {
 export const STEPS = [{ no: '01', word: 'PRE-ORDER', c: '#FF3E78', c2: '#FF8A5C' }, { no: '02', word: 'ON THE BOARD', c: '#2FD9FF', c2: '#7C8CFF' }, { no: '03', word: 'IN THE BOOTH', c: '#C8FF2A', c2: '#3DF5B0' }, { no: '04', word: 'DONE', c: '#FFD60A', c2: '#FF9A3D' }];
 const PX = 1150, PY = 214, PW = 1290, PHH = 1036, STEP = 7.5 / 4;
 const L5 = [block('THE', { x: LX, y: 330, W: 206, h: 216, seed: 11, stem: .36 }), block('PROCESS', { x: LX, y: 576, w: 900, h: 236, seed: 12, stem: .36 })];
-const S5 = STEPS.map((s, i) => ({ no: [block(s.no, { x: PX + 70, y: PY + 92, W: 262, h: 470, seed: 20 + i, stem: .34, bar: .19 })], tt: [block(s.word, { x: PX + 70, y: PY + PHH - 262, w: PW - 140, h: 190, seed: 30 + i, stem: .36 })] }));
+const S5_ = STEPS.map((s, i) => ({ no: [block(s.no, { x: PX + 70, y: PY + 92, W: 262, h: 470, seed: 20 + i, stem: .34, bar: .19 })], tt: [block(s.word, { x: PX + 70, y: PY + PHH - 262, w: PW - 140, h: 190, seed: 30 + i, stem: .36 })] }));
 function chamfer(x, X, Y, w, h, c) { x.beginPath(); x.moveTo(X + c, Y); x.lineTo(X + w, Y); x.lineTo(X + w, Y + h - c); x.lineTo(X + w - c, Y + h); x.lineTo(X, Y + h); x.lineTo(X, Y + c); x.closePath(); }
 export function process(x, t) {
   const cam = { x: 196 + t * .7, y: 150 + t * .3, z: 7.1 + t * .03, r: (-1.4 + t * .07) * D }, th = TH.proc, i = clamp(Math.floor(t / STEP), 0, 3), k = t - i * STEP, s = STEPS[i], pv = STEPS[Math.max(0, i - 1)], mixT = i ? seg(k, 0, .3) : 1, c = mix(pv.c, s.c, mixT), c2 = mix(pv.c2, s.c2, mixT);
   ground(x, th, .5, .5); matLines(x, th, cam); vignette(x, .86, '#050608', .28, .76);
   frame(x, { col: '#C9D0DC', acc: c, no: 'n5', jp: 'jp2', prog: clamp((i + seg(k, 0, .5, E.io3)) / 4 + .0) });
-  jpRow(x, 'jp1', c, t, 286);
-  paintType(x, L5, { cols: ['#FFFFFF', '#DCE4F2'], phase: .1, freq: .5, ht: '#6B7484', htf: (X, y) => clamp((y - 700) / 260 + (X - 700) / 1400, 0, .5), dot: 13, tIn: .1, showCuts: true, cutCol: '#fff', shadow: 'rgba(0,0,0,.5)', lineInk: '#11131A', lineA: .34, light: map(t, .9, 2.1, 0, 1) }, t, { th, cam });
+  jpRow(x, 'jp1', c, t, HEAD.jp?.proc ?? 286);
+  paintType(x, HEAD.proc ?? L5, { cols: ['#FFFFFF', '#DCE4F2'], phase: .1, freq: .5, ht: '#6B7484', htf: (X, y) => clamp((y - 700) / 260 + (X - 700) / 1400, 0, .5), dot: 13, tIn: .1, showCuts: true, cutCol: '#fff', shadow: 'rgba(0,0,0,.5)', lineInk: '#11131A', lineA: .34, light: map(t, .9, 2.1, 0, 1) }, t, { th, cam });
   ['p1', 'p2', 'p3'].forEach((id, n) => { const p = seg(t, .45 + n * .08, 1 + n * .08, E.expo), y = 916 + n * 62; x.save(); x.beginPath(); x.rect(LX - 8, y - 48, 1000, 66); x.clip(); text(x, id, LX, y + (1 - p) * 60, 46, { fill: '#E9EDF5', alpha: .94 }); x.restore(); });
   // right side: one fixed panel, only its content changes
   const pi = seg(t, .1, .7, E.expo); x.save(); x.translate((1 - pi) * 1400, 0); x.save(); chamfer(x, PX + 16, PY + 22, PW, PHH, 64); x.fillStyle = 'rgba(0,0,0,.38)'; x.fill(); x.restore();
   chamfer(x, PX, PY, PW, PHH, 64); x.fillStyle = 'rgba(16,18,25,.94)'; x.fill(); x.save(); x.clip(); x.globalAlpha = .5; matLines(x, { ...th, l0: c, l1: c2, a: .2 }, cam); x.restore();
   x.strokeStyle = dual(x, PX, PY + PHH, PX + PW, PY, [c, c2], t * .22, 1); x.lineWidth = 5; chamfer(x, PX, PY, PW, PHH, 64); x.stroke();
   x.save(); chamfer(x, PX, PY, PW, PHH, 64); x.clip();
-  const draw = (n, k, out) => { const st = STEPS[n], L = S5[n], dy = out > 0 ? -E.in3(out) * 1100 : 0, o = { cols: [st.c, st.c, st.c2], phase: .06 + t * .1, freq: .8, throw: 120, dur: .34, stag: .012, lineInk: '#0B0C12', lineA: .3, wear: .7, dot: 14 };
+  const draw = (n, k, out) => { const st = STEPS[n], L = (HEAD.steps ?? S5_)[n], dy = out > 0 ? -E.in3(out) * 1100 : 0, o = { cols: [st.c, st.c, st.c2], phase: .06 + t * .1, freq: .8, throw: 120, dur: .34, stag: .012, lineInk: '#0B0C12', lineA: .3, wear: .7, dot: 14 };
     x.save(); x.translate(0, dy); paintTypeT(x, L.no, { ...o, tIn: .1, ht: INK, htf: (X, y) => clamp(.42 - (y - PY - 80) / 420, 0, .6) }, k, dy); paintTypeT(x, L.tt, { ...o, cols: ['#fff', '#EAF0FA'], tIn: .14 }, k, dy);
     x.save(); x.translate(PX + 656, PY + 92); G5[n](x, k, st, t); x.restore(); x.restore(); };
   if (i > 0 && k < .26) draw(i - 1, STEP + k, k / .26); draw(i, i ? k - .06 : k - .3, 0);

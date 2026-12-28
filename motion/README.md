@@ -63,3 +63,8 @@ field that starts at the words, the silhouette of the mask and the ART IN MOTION
 
 `tools/assets/letters.py` draws two sets of headline letters (only the characters of slides 1 and 2) for the original style: `--slit` and
 `--blade` in `shot.mjs`. They stand in for two licensed display fonts and are meant for previews.
+
+## One proportion
+
+Headlines are block letters drawn in `src/type.js`. By default each line is stretched to a fixed width; `--even` in `shot.mjs` and `render.mjs`
+keeps every letter at one proportion (width .8 of the height) and changes only the size.

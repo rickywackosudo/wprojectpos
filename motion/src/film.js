@@ -47,6 +47,8 @@ DRAW.glass1 = openingGlass; DRAW.glass2 = craftGlass;
 window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => prepare(T - 23, s), draw,
   /* slides 1 and 2 in the original style with another set of headline letters: 'slit' or 'blade' */
   letters: n => P.useLetters(n),
+  /* every headline in one proportion, nothing stretched */
+  even: () => P.useEven(),
   /* the glass style for slides 1 and 2: await film.glass() once, then draw as usual */
   async glass() { await loadGlass(); DRAW.opening = openingGlass; DRAW.craft = craftGlass; },
   /* the clean contour style for slides 1 and 2 */
