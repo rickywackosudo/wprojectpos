@@ -112,8 +112,9 @@ function cutLines(path, pts, q, over) { const n = pts.length; for (let i = 0; i 
 
 /* ---------- the ART IN MOTION strip: same lettering and details as the site ---------- */
 const SPARK = new Path2D('M20 0C21.6 12.4 27.6 18.4 40 20C27.6 21.6 21.6 27.6 20 40C18.4 27.6 12.4 21.6 0 20C12.4 18.4 18.4 12.4 20 0Z');
-export function strip(x, { word = 'art', size = 118, y = 1200, cx = W / 2, rot = -4.5, bg, ink = '#0A0A12', roll = 0, roll2 = null, shadow = 'rgba(0,0,0,.35)', wipe = 1 }) {
-  const k = size / 1000, T = A.T[word], gap = .28 * size, item = T.w * k + gap + .62 * size + gap, sub = Math.max(22, size * .23), pad = size * .13, hA = size * .82, rule = pad * .9, hh = pad * 1.15 + hA + rule + rule * .9 + sub + pad * .9, L = W * 1.24;
+const SUB = .3;      // the small line is always this share of the big one
+export function strip(x, { word = 'art', sub: under = ['b_art', 'b_jp'], size = 118, y = 1200, cx = W / 2, rot = -4.5, bg, ink = '#0A0A12', roll = 0, roll2 = null, shadow = 'rgba(0,0,0,.35)', wipe = 1 }) {
+  const k = size / 1000, T = A.T[word], gap = .28 * size, item = T.w * k + gap + .62 * size + gap, sub = size * SUB, pad = size * .13, hA = size * .82, rule = pad * .9, hh = pad * 1.15 + hA + rule + rule * .9 + sub + pad * .9, L = W * 1.24;
   x.save(); x.translate(cx, y); x.rotate(rot * Math.PI / 180); const x0 = -L / 2;
   if (wipe < 1) { x.beginPath(); x.rect(x0, -hh, L * wipe, hh * 2); x.clip(); }
   if (shadow) { x.fillStyle = shadow; x.fillRect(x0, -hh / 2 + 12, L, hh + 4); }
@@ -123,12 +124,14 @@ export function strip(x, { word = 'art', size = 118, y = 1200, cx = W / 2, rot =
     if (o) { x.strokeStyle = ink; x.lineWidth = 24; x.lineJoin = 'round'; x.stroke(T.p); } else { x.fillStyle = ink; x.fill(T.p); } x.restore();
     x.save(); x.translate(px + T.w * k + gap, base - T.cap * k / 2 - .31 * size); x.scale(.62 * size / 40, .62 * size / 40); x.fillStyle = ink; x.fill(SPARK); x.restore(); }
   const ry = -hh / 2 + pad * 1.15 + hA + rule; x.fillStyle = ink; x.fillRect(x0, ry, L, 2.6);
-  const by = ry + rule * .9 + sub * .86, seq = ['b_jp', 'b_cp', 'b_po'], g2 = sub * 1.4, wd = seq.map(i => A.T[i].w * sub / 1000 + g2 * 2 + sub * .5), p2 = wd.reduce((a, b) => a + b, 0); let r2 = (((roll2 ?? roll * .55) % p2) + p2) % p2 - p2;
-  for (let px = x0 + r2; px < L / 2;) for (let i = 0; i < 3; i++) { text(x, seq[i], px, by, sub, { fill: ink }); const e = px + A.T[seq[i]].w * sub / 1000 + g2; x.beginPath(); x.arc(e + sub * .25, by - sub * .36, sub * .2, 0, TAU); x.fill(); px += wd[i]; }
+  const by = ry + rule * .9 + sub * .86, seq = under, g2 = sub * 1.1, wd = seq.map(i => A.T[i].w * sub / 1000 + g2 * 2 + sub * .5), p2 = wd.reduce((a, b) => a + b, 0); let r2 = (((roll2 ?? roll * .55) % p2) + p2) % p2 - p2;
+  for (let px = x0 + r2; px < L / 2;) for (let i = 0; i < seq.length; i++) { text(x, seq[i], px, by, sub, { fill: ink }); const e = px + A.T[seq[i]].w * sub / 1000 + g2; x.beginPath(); x.arc(e + sub * .25, by - sub * .36, sub * .2, 0, TAU); x.fill(); px += wd[i]; }
   x.restore(); x.restore(); return hh;
 }
 
-strip.h = size => { const pad = size * .13, rule = pad * .9; return pad * 1.15 + size * .82 + rule + rule * .9 + Math.max(22, size * .23) + pad * .9; };
+// roll values that put the solid words, and the first small line, exactly in the middle
+strip.centre = (word, under, size) => { const L = W * 1.24, sub = size * SUB, w = A.T[word].w * size / 1000, m = v => A.T[v].w * sub / 1000; return { roll: (L - w) / 2, roll2: (L - m(under[0])) / 2, per: 2 * (w + 1.18 * size) }; };
+strip.h = size => { const pad = size * .13, rule = pad * .9; return pad * 1.15 + size * .82 + rule + rule * .9 + size * SUB + pad * .9; };
 
 /* ---------- frame: line on top, ruler at the bottom ---------- */
 export function frame(x, { col, p = 1, no = null, jp = null, jpSize = 34, left = null, top = 92, rulerA = 1, right = 2464, acc = null, prog = null, start = null }) {

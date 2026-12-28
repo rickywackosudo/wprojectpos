@@ -21,6 +21,9 @@ const L = {
   F: ({ w, h, s, b, g, k }) => { const m = h * .44; return [
     [[0, 0], [w, 0], [w, b], [s, b], [s, h * .62 - g], [0, h * .62 - g]], [[0, h * .62], [s, h * .62], [s, h - k], [s - k, h], [0, h]],
     [[s + g, m], [w - k * 1.1, m], [w - k * 1.1, m + b], [s + g, m + b]]]; },
+  G: ({ w, h, s, b, g, k }) => { const t = Math.min(b * .5, (h - 2 * b) * .28), q = w - s * .92, m = h * .47; return [
+    [[k, 0], [w, 0], [w, b + t], [q, b + t], [q, b], [s, b], [s, h * .56 - g], [0, h * .56 - g], [0, k]],
+    [[0, h * .56], [s, h * .56], [s, h - b], [w - s, h - b], [w - s, m + b * .86], [w * .5, m + b * .86], [w * .5, m], [w, m], [w, h - k], [w - k, h], [0, h]]]; },
   H: ({ w, h, s, b, g, k }) => { const m = (h - b) / 2; return [
     [[k, 0], [s, 0], [s, h], [0, h], [0, k]], [[s - 1, m], [w - s - g, m], [w - s - g, m + b], [s - 1, m + b]], [[w - s, 0], [w, 0], [w, h - k], [w - k, h], [w - s, h]]]; },
   I: ({ s, h, b, g, k }) => [[[0, 0], [s, 0], [s, b], [0, b * 1.18]], [[0, b * 1.18 + g], [s, b + g], [s, h - k], [s - k, h], [0, h]]],
@@ -45,6 +48,8 @@ const L = {
   T: ({ w, h, s, b, g, k }) => { const x = (w - s) / 2; return [
     [[0, 0], [w, 0], [w, b], [s * .4, b], [s * .4, b * 1.42], [0, b * 1.42]], [[x, b + g], [x + s, b + g], [x + s, h - k], [x + s - k, h], [x, h]]]; },
   U: ({ w, h, s, b, g, k }) => [[[0, 0], [s, 0], [s, h - b], [w - s - g, h - b], [w - s - g, h], [k, h], [0, h - k]], [[w - s, 0], [w, 0], [w, h - k], [w - k, h], [w - s, h]]],
+  V: ({ w, h, s, g }) => { const c = w / 2, a = h * .5, d = h * .74, e = h * .6; return [
+    [[0, 0], [s, 0], [s, a], [c - g / 2, d], [c - g / 2, h], [c - s * .52, h], [0, e]], [[w - s, 0], [w, 0], [w, e], [c + s * .52, h], [c + g / 2, h], [c + g / 2, d], [w - s, a]]]; },
   Y: ({ w, h, s, b, g, k }) => { const x = (w - s) / 2, m = h * .36; return [
     [[0, 0], [s, 0], [s, m], [w - s - g, m], [w - s - g, m + b], [k, m + b], [0, m + b - k]], [[w - s, 0], [w, 0], [w, m + b - k], [w - k, m + b], [w - s, m + b]], [[x, m + b + g], [x + s, m + b + g], [x + s, h - k], [x + s - k, h], [x, h]]]; },
   ',': ({ s, h, b }) => [[[0, h - b], [s * .72, h - b], [s * .72, h + b * .02], [s * .3, h + b * .5], [0, h + b * .5]]],

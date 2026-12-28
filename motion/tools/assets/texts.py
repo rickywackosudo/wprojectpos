@@ -29,11 +29,11 @@ class F:
 fonts = {k: F(v) for k, v in dict(banner='ArchivoBanner.ttf', x8='ArchivoX800.ttf', x6='ArchivoX600.ttf', n6='ArchivoN600.ttf', m5='JBMono500.ttf', m7='JBMono700.ttf', j7='NotoJP700.ttf', j9='NotoJP900.ttf', dela='DelaJP.ttf').items()}
 T = {}
 def add(id, f, text, ls=0): T[id] = fonts[f].line(text, ls)
-add('art', 'banner', 'ART IN MOTION', -.03); add('result', 'banner', 'THE RESULT', -.03)
-add('b_cp', 'm5', 'CUSTOM PAINT', .14); add('b_po', 'm5', 'PRE-ORDER', .14); add('b_jp', 'j7', 'ミニ四駆', .3)
+for k, v in dict(art='ART IN MOTION', journey='THE JOURNEY', final='THE FINAL TOUCH', create='CREATE BEYOND LIMITS').items(): add(k, 'banner', v, -.03)
+for k, v in dict(b_art='BEYOND IMAGINATION, BROUGHT TO LIFE.', b_journey='FROM CONCEPT TO CREATION, FROM VISION TO REALITY', b_final='EVERY DETAIL COMES TOGETHER', b_thanks='THANKS 2026').items(): add(k, 'm7', v, .1)
+add('b_jp', 'j7', 'ミニ四駆', .3)
 add('studio', 'x8', 'CUSTOM PAINT STUDIO', .04); add('studio2', 'x8', 'TAMIYA MINI 4WD', .04)
-add('t_craft', 'x8', 'Neatness comes first', -.01); add('t_art', 'x8', 'EVERYbody is a blank canvas', -.01); add('t_prec', 'x8', 'Every detail has a purpose', -.01)
-add('p1', 'x6', 'From an idea to a finished body.', 0); add('p2', 'x6', 'Every order goes through', 0); add('p3', 'x6', 'the same four steps.', 0)
+for k, v in dict(t_craft='Where precision meets perfection', t_art='Turning every surface into a canvas', t_prec='Nothing overlooked.', t_prec2='Nothing without purpose.', q1='From pre-order', q2='to planning,', q3='from the paint booth', q4='to the final reveal').items(): add(k, 'x8', v, -.01)
 for i, s in enumerate(['PRE-ORDER TICKET', 'BODY TYPE', 'QTY', 'PAINT SPEC', 'DEADLINE', 'DUE SOON', 'THIS WEEK', 'NEXT WEEK', 'LATER', 'PREP', 'COLOR', 'DETAIL', 'FINISH', 'DONE · ON THE DATE', 'THE PROCESS', 'STEP']): add('g_' + s.lower().replace(' ', '_').replace('-', '_').replace('·_', ''), 'm7', s, .1)
 add('pcs', 'x8', 'PCS', .02); add('total', 'm7', 'TOTAL', .14); add('photos', 'm7', 'PCS PER PHOTO', .1)
 add('thanks', 'x8', 'THANKS 2026', .34)
@@ -45,4 +45,4 @@ T['jpv'] = fonts['j7'].vertical('ミニ四駆 — カスタムペイント', .42
 G = {}
 for f, chars in dict(n6='0123456789RXm', m7='0123456789', x8='0123456789').items():
     G[f] = {c: fonts[f].line(c) for c in chars}
-json.dump(dict(T=T, G=G), open(out, 'w'), ensure_ascii=False, separators=(',', ':')); print(len(T), 'lines', len(open(out).read()) // 1024, 'KB'); print({k: (v['w'], v.get('h')) for k, v in T.items() if k in ('art', 'result', 'jpv', 'jp1v', 't_art', 'thanks')})
+json.dump(dict(T=T, G=G), open(out, 'w'), ensure_ascii=False, separators=(',', ':')); print(len(T), 'lines', len(open(out).read()) // 1024, 'KB'); print({k: (v['w'], v.get('h')) for k, v in T.items() if k in ('art', 'journey', 'final', 'create', 't_art', 't_prec2', 'b_art', 'b_journey')})

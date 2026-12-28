@@ -37,7 +37,7 @@ export async function prepare(t, span = 0) {        // make sure every photo vis
 }
 const seen = t => { let a = 0, b = R.order.length; while (a < b) { const m = (a + b) >> 1; if (R.order[m].t <= t) a = m + 1; else b = m; } return a; };
 
-const num = new Map(); function digitsBlock(s, h) { const k = s + h; if (!num.has(k)) num.set(k, block(s, { x: 0, y: 0, W: h * .72, h, seed: 3, stem: .35, bar: .2, sp: .1 })); return num.get(k); }
+const num = new Map(); function digitsBlock(s, h) { const k = s + h; if (!num.has(k)) num.set(k, block(s, { x: 0, y: 0, W: h * .8, h, seed: 3, stem: .36, sp: .1 })); return num.get(k); }
 function drawBlock(x, b, X, Y, s, fill) { x.save(); x.translate(X, Y); x.scale(s, s); x.fillStyle = fill; for (const p of b.pieces) { x.beginPath(); p.pts.forEach(([a, c], i) => i ? x.lineTo(a, c) : x.moveTo(a, c)); x.closePath(); x.fill(); } x.restore(); return b.w * s; }
 
 export function result(x, t) {
@@ -60,8 +60,8 @@ export function result(x, t) {
   x.restore();
   /* the number of works so far, small */
   if (band > 0) { const b = digitsBlock(String(tot), 200); x.save(); x.globalAlpha *= band; const w = drawBlock(x, b, 96, by - 74, .3, INK); text(x, 'pcs', 96 + w + 14, by - 14, 34, { fill: INK }); if (R.preview) text(x, 'prev', gx1, by + 62, 24, { fill: INK, align: 'right' }); x.restore(); }
-  /* THE RESULT strip: rolls like ART IN MOTION, then the left lane pushes it up and out */
-  const size = 212, sh = strip.h(size), y0 = 500, x1 = X0 + LANE / 2 - W / 2, contact = y0 + (W / 2 - X0) * Math.tan(4.5 * D) + sh / 2 + 4, lt = laneTop(0, t); let rot = -4.5, y = y0;
+  /* THE FINAL TOUCH strip: rolls like ART IN MOTION, then the left lane pushes it up and out */
+  const size = 124, sh = strip.h(size), y0 = 500, x1 = X0 + LANE / 2 - W / 2, contact = y0 + (W / 2 - X0) * Math.tan(4.5 * D) + sh / 2 + 4, lt = laneTop(0, t); let rot = -4.5, y = y0;
   if (lt < contact) { const hit = clamp((contact - lt) / 330); rot = lerp(-4.5, 3, E.sine(hit)); y = lt + (W / 2 - X0 - LANE / 2) * Math.tan(rot * D) - sh / 2 / Math.cos(rot * D) - 2; y = Math.min(y, y0 + 0); }
-  if (y > -sh * 1.3) strip(x, { word: 'result', size, y, rot, bg: dual(x, -1600, 0, 1600, 0, ['#FF3E78', '#FF3E78', '#FF6FB4', '#C43BFF'], t * .12, 1), roll: t * 260, wipe: seg(t, .1, .72, E.io3), shadow: 'rgba(30,34,46,.28)' });
+  if (y > -sh * 1.3) strip(x, { word: 'final', sub: ['b_final', 'b_jp'], size, y, rot, bg: dual(x, -1600, 0, 1600, 0, ['#FF3E78', '#FF3E78', '#FF6FB4', '#C43BFF'], t * .12, 1), roll: t * 260, wipe: seg(t, .1, .72, E.io3), shadow: 'rgba(30,34,46,.28)' });
 }

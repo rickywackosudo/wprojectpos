@@ -8,7 +8,7 @@ Every frame is a pure function of time, so any moment can be drawn on its own an
 | Opening | 0 - 4 | `src/pages.js` |
 | The Craft / The Art / The Precision | 4 - 16 | `src/pages.js` |
 | The Process | 16 - 23.5 | `src/pages.js` |
-| The Result (photo roll with a small running total of works) | 23 - 50 | `src/result.js` |
+| The Final Touch (photo roll with a small running total of works) | 23 - 50 | `src/result.js` |
 | Closing | 50 - 55 | `src/closing.js` |
 
 Timeline and transitions: `src/film.js`. Mat: `src/mat.js`. Block letters: `src/type.js`. Shared drawing: `src/core.js`. Bending of the
@@ -64,7 +64,8 @@ field that starts at the words, the silhouette of the mask and the ART IN MOTION
 `tools/assets/letters.py` draws two sets of headline letters (only the characters of slides 1 and 2) for the original style: `--slit` and
 `--blade` in `shot.mjs`. They stand in for two licensed display fonts and are meant for previews.
 
-## One proportion
+## Sizes
 
-Headlines are block letters drawn in `src/type.js`. By default each line is stretched to a fixed width; `--even` in `shot.mjs` and `render.mjs`
-keeps every letter at one proportion (width .8 of the height) and changes only the size.
+Headlines are block letters drawn in `src/type.js`. Every letter keeps one proportion (width .8 of the height); only the size changes and it
+stays within an eighth from slide to slide (`SIZE` in `src/pages.js`). THE always starts at the same height. Strips are 112 px on slides 2 to 5
+and 124 px on slides 6 and 7, and the small line under them is always .3 of that (`strip()` in `src/core.js`). All words: `tools/assets/texts.py`.
