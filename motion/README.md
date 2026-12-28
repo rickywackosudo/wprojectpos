@@ -80,3 +80,8 @@ Its speech bubbles say thank you in seven languages, one at a time on the gestur
 colours, `c1` to `c7` in `tools/assets/texts.py` the words.
 
 `src/mascot.js` can also draw the mascot's 3D file (`<work>/assets/maskot.glb`) live with ink lines and halftone; only the test page `mascot` uses it.
+
+## Upright picture
+
+`node tools/shot.mjs <work> <out folder> portrait@0 --portrait --full` saves the closing page as a 1440 x 2560 picture (9:16), set anew for the tall
+format in `closingPortrait()` in `src/closing.js`.
