@@ -46,7 +46,7 @@ export function result(x, t) {
   const n = seen(t), tot = n ? R.cum[n - 1] : 0, band = seg(t, T0 + .05, T0 + .6, E.expo);
   frame(x, { col: '#3C4352', acc: PINK, no: 'n6', jp: 'jp3', rulerA: 1 });
   /* graph: running total of works, one step per photo, on the ruler as baseline */
-  const gx0 = 470, gx1 = 2464, by = H - 92, hh = 100;
+  const gx0 = 470, gx1 = 2110, by = H - 92, hh = 100;
   if (band > 0 && R.n) {
     x.save(); x.globalAlpha *= band; const sx = i => lerp(gx0, gx1, i / R.n), sy = v => by - v / R.total * hh, ex = sx(n), ey = sy(tot);
     const line = () => { x.beginPath(); x.moveTo(sx(0), by); for (let i = 0; i < n; i++) { x.lineTo(sx(i), sy(R.cum[i])); x.lineTo(sx(i + 1), sy(R.cum[i])); } };
@@ -59,7 +59,7 @@ export function result(x, t) {
   if (t > .9) { const r = [0, 1, 2].map(i => roll(i, t)); for (const q of R.tiles) { const y = Math.round(q.y - r[q.i]); if (y > BOT || y < TOP - q.h) continue; const X = Math.round(X0 + q.i * PITCH + (1 - inX[q.i]) * (W - q.i * 300)), c = card(q.photo); if (X > W) continue; if (c) x.drawImage(c.c, X, y); else { x.fillStyle = '#9AA2B0'; x.fillRect(X, y, LANE, q.h); } } }
   x.restore();
   /* the number of works so far, small */
-  if (band > 0) { const b = digitsBlock(String(tot), 200); x.save(); x.globalAlpha *= band; const w = drawBlock(x, b, 96, by - 74, .3, INK); text(x, 'pcs', 96 + w + 14, by - 14, 34, { fill: INK }); if (R.preview) text(x, 'prev', gx1, by + 62, 24, { fill: INK, align: 'right' }); x.restore(); }
+  if (band > 0) { const b = digitsBlock(String(tot), 200); x.save(); x.globalAlpha *= band; const w = drawBlock(x, b, 96, by - 74, .3, INK); text(x, 'pcs', 96 + w + 14, by - 14, 34, { fill: INK }); if (R.preview) text(x, 'prev', 2464, by + 62, 24, { fill: INK, align: 'right' }); x.restore(); }
   /* THE FINAL TOUCH strip: rolls like ART IN MOTION, then the left lane pushes it up and out */
   const size = 124, sh = strip.h(size), y0 = 500, x1 = X0 + LANE / 2 - W / 2, contact = y0 + (W / 2 - X0) * Math.tan(4.5 * D) + sh / 2 + 4, lt = laneTop(0, t); let rot = -4.5, y = y0;
   if (lt < contact) { const hit = clamp((contact - lt) / 330); rot = lerp(-4.5, 3, E.sine(hit)); y = lt + (W / 2 - X0 - LANE / 2) * Math.tan(rot * D) - sh / 2 / Math.cos(rot * D) - 2; y = Math.min(y, y0 + 0); }

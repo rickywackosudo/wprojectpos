@@ -5,6 +5,8 @@ import * as P from './pages.js';
 import { block } from './type.js';
 import { result, loadPhotos, prepare, tail, R, X0, PITCH, GAP } from './result.js';
 import { closing } from './closing.js';
+import { loadMascot, figure, sticker } from './mascot.js';
+import { guest } from './guest.js';
 import { openingGlass, craftGlass, loadGlass } from './glass.js';
 import { openingClean, craftClean, loadClean, poolWipe } from './contour.js';
 export const DUR = 55, FPS = 60;
@@ -31,20 +33,22 @@ const TR = [
   // 5 > 6  the light page is pushed in from the right
   { t: [23, 23.5], f(x, a, b, p) { const e = E.io5(p), X = Math.round((1 - e) * W); x.save(); x.translate(-Math.round(e * W * .34), 0); put(x, a); x.restore(); x.fillStyle = `rgba(0,0,0,${.45 * e})`; x.fillRect(0, 0, W, H); const g = x.createLinearGradient(X - 130, 0, X, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = g; x.fillRect(X - 130, 0, 130, H); x.drawImage(b.canvas, X, 0); x.fillStyle = '#FF3E78'; if (X > 0) x.fillRect(X, 0, 12, H); } },
   // 6 > 7  the last page follows the photos: three columns, each right below the last photo of its lane
-  { t: [49.66, 50.4], f(x, a, b, p, T) { put(x, a); const cx = [0, X0 + PITCH - GAP / 2, X0 + 2 * PITCH - GAP / 2, W]; for (let i = 0; i < 3; i++) { const Y = Math.max(0, Math.round(tail(i, T - 23))), l = cx[i], w = cx[i + 1] - l; if (Y >= H) continue; if (Y > 0) { const g = x.createLinearGradient(0, Y - 60, 0, Y); g.addColorStop(0, 'rgba(20,24,34,0)'); g.addColorStop(1, 'rgba(20,24,34,.35)'); x.fillStyle = g; x.fillRect(l, Y - 60, w, 60); } x.drawImage(b.canvas, l, 0, w, H - Y, l, Y, w, H - Y); } } },
+  { t: [49.66, 50.4], f(x, a, b, p, T) { put(x, a); const cx = [0, X0 + PITCH - GAP / 2, X0 + 2 * PITCH - GAP / 2, W]; for (let i = 0; i < 3; i++) { const Y = Math.max(0, Math.round(tail(i, T - 23))), l = cx[i], w = cx[i + 1] - l; if (Y >= H) continue; if (Y > 0) { const g = x.createLinearGradient(0, Y - 60, 0, Y); g.addColorStop(0, 'rgba(20,24,34,0)'); g.addColorStop(1, 'rgba(20,24,34,.35)'); x.fillStyle = g; x.fillRect(l, Y - 60, w, 60); } x.drawImage(b.canvas, l, 0, w, H - Y, l, Y, w, H - Y); } guest(x, T - 23, Math.min(H - 92, tail(2, T - 23) + 4)); } },      // the mascot is lifted out by the last column
 ];
 function half(x, ax, ay, bx, by, s) { x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); const Y = s > 0 ? -900 : H + 900; x.lineTo(bx, Y); x.lineTo(ax, Y); x.closePath(); }
 
 export function draw(T) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   const k = TR.findIndex(r => T >= r.t[0] && T < r.t[1]);
-  if (k < 0) { let i = 0; while (i < PAGES.length - 1 && T >= TR[i].t[1]) i++; page(c, i, T); }
+  if (k < 0) { let i = 0; while (i < PAGES.length - 1 && T >= TR[i].t[1]) i++; page(c, i, T); if (PAGES[i][0] === 'result') guest(c, T - 23); }
   else { la ??= layer(); lb ??= layer(); page(la, k, T); page(lb, k + 1, T); TR[k].f(c, la, lb, inv(TR[k].t[0], TR[k].t[1], T), T); }
 }
 // test page: every letter and digit the film can use
 DRAW.specimen = x => { x.fillStyle = '#E4E7EC'; x.fillRect(0, 0, W, H); ['ABCDEFHIKL', 'NOPRSTUY-,', '0123456789', '987 312 508'].forEach((r, i) => { x.fillStyle = '#14161C'; for (const p of block(r, { x: 120, y: 80 + i * 330, w: 2300, h: 250, stem: .35, bar: .2 }).pieces) { x.beginPath(); p.pts.forEach(([a, b], n) => n ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); } }); };
+// test page: the mascot in its original look (top) and in the look of the film (bottom)
+DRAW.mascot = x => { x.fillStyle = '#D9DDE4'; x.fillRect(0, 0, W, H); const K = [['Diam', .5, -.3], ['Lambai', 1.2, -.35], ['Lari', .2, -1.1], ['Loncat', 1.0, -.3]]; K.forEach(([c, t, y], i) => { x.drawImage(figure([[c, t, 1]], { yaw: y, px: 600, raw: true }), i * 640 - 70, -46, 780, 780); x.drawImage(sticker(figure([[c, t, 1]], { yaw: y, px: 600 })), i * 640 - 70, 660, 780, 780); }); };
 DRAW.glass1 = openingGlass; DRAW.glass2 = craftGlass;
-window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => prepare(T - 23, s), draw,
+window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadMascot().catch(e => console.log('mascot', e.message)); await loadPhotos(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => prepare(T - 23, s), draw,
   /* slides 1 and 2 in the original style with another set of headline letters: 'slit' or 'blade' */
   letters: n => P.useLetters(n),
   /* the glass style for slides 1 and 2: await film.glass() once, then draw as usual */

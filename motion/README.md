@@ -69,3 +69,8 @@ field that starts at the words, the silhouette of the mask and the ART IN MOTION
 Headlines are block letters drawn in `src/type.js`. Every letter keeps one proportion (width .8 of the height); only the size changes and it
 stays within an eighth from slide to slide (`SIZE` in `src/pages.js`). THE always starts at the same height. Strips are 112 px on slides 2 to 5
 and 124 px on slides 6 and 7, and the small line under them is always .3 of that (`strip()` in `src/core.js`). All words: `tools/assets/texts.py`.
+
+## The mascot
+
+`src/mascot.js` reads the mascot's GLB (`<work>/assets/maskot.glb`, not in this repository), plays its clips (`Diam`, `Lambai`, `Lari`, `Loncat`)
+and draws it with ink lines, flat light, halftone and neon rims. `src/guest.js` decides what it does on the photo page.
