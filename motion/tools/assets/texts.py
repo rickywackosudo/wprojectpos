@@ -3,6 +3,7 @@ import sys, json, uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.boundsPen import BoundsPen
 fd, out = sys.argv[1:3]
 class F:
     def __init__(s, file):
@@ -26,7 +27,7 @@ class F:
             if ch in '—ー－': T = (0, s.k, s.k, 0, -380, y)
             s.gs[g].draw(TransformPen(pen, T)); d.append(pen.getCommands()); y += (1000 if ch != ' ' else 500) + ls * 1000
         return dict(d=''.join(d), h=round(y - ls * 1000, 1), w=1000)
-fonts = {k: F(v) for k, v in dict(banner='ArchivoBanner.ttf', x8='ArchivoX800.ttf', x6='ArchivoX600.ttf', n6='ArchivoN600.ttf', m5='JBMono500.ttf', m7='JBMono700.ttf', j7='NotoJP700.ttf', j9='NotoJP900.ttf', dela='DelaJP.ttf').items()}
+fonts = {k: F(v) for k, v in dict(banner='ArchivoBanner.ttf', x8='ArchivoX800.ttf', x6='ArchivoX600.ttf', n6='ArchivoN600.ttf', m5='JBMono500.ttf', m7='JBMono700.ttf', j7='NotoJP700.ttf', j9='NotoJP900.ttf', dela='DelaJP.ttf', a8='ArchivoN800.ttf', k9='NotoJP900k.ttf', s9='NotoSC900.ttf', r9='NotoKR900.ttf').items()}
 T = {}
 def add(id, f, text, ls=0): T[id] = fonts[f].line(text, ls)
 for k, v in dict(art='ART IN MOTION', journey='THE JOURNEY', final='THE FINAL TOUCH', create='CREATE BEYOND LIMITS').items(): add(k, 'banner', v, -.03)
@@ -38,6 +39,16 @@ for i, s in enumerate(['PRE-ORDER TICKET', 'BODY TYPE', 'QTY', 'PAINT SPEC', 'DE
 add('pcs', 'x8', 'PCS', .02); add('total', 'm7', 'TOTAL', .14); add('photos', 'm7', 'PCS PER PHOTO', .1)
 add('thanks', 'x8', 'THANKS 2026', .34)
 add('prev', 'm7', 'PREVIEW · 12 PHOTOS', .1)
+# speech bubbles of the mascot; b = top and bottom of the ink, to centre scripts that have no cap height
+def ink(f, text):
+    F_ = fonts[f]; ys = []
+    for ch in text:
+        if ch == ' ': continue
+        p = BoundsPen(F_.gs); F_.gs[F_.cmap[ord(ch)]].draw(p); ys += [-p.bounds[3] * F_.k, -p.bounds[1] * F_.k]
+    return [round(min(ys), 1), round(max(ys), 1)]
+for k, (f, v, ls) in dict(c1=('k9', 'ありがとう', 0), c2=('s9', '谢谢', .02), c3=('r9', '감사합니다', 0), c4=('a8', 'Terima kasih', 0), c5=('a8', 'Hatur nuhun', 0), c6=('a8', 'Thank you', 0), c7=('a8', 'Suwun', 0)).items():
+    add(k, f, v, ls)
+    if f != 'a8': T[k]['b'] = ink(f, v)
 for i in range(1, 8): add(f'n{i}', 'm7', f'{i:02d}', .06)
 for id, s in dict(jp1='ミニ四駆', jp2='グレードアップパーツ', jp3='タミヤ', jp4='カスタムペイント').items():
     add(id, 'j9', s, .42); add(id + 'd', 'dela', s, .5); T[id + 'v'] = fonts['dela'].vertical(s, .06)
