@@ -45,6 +45,8 @@ export function draw(T) {
 DRAW.specimen = x => { x.fillStyle = '#E4E7EC'; x.fillRect(0, 0, W, H); ['ABCDEFHIKL', 'NOPRSTUY-,', '0123456789', '987 312 508'].forEach((r, i) => { x.fillStyle = '#14161C'; for (const p of block(r, { x: 120, y: 80 + i * 330, w: 2300, h: 250, stem: .35, bar: .2 }).pieces) { x.beginPath(); p.pts.forEach(([a, b], n) => n ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); } }); };
 DRAW.glass1 = openingGlass; DRAW.glass2 = craftGlass;
 window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => prepare(T - 23, s), draw,
+  /* slides 1 and 2 in the original style with another set of headline letters: 'slit' or 'blade' */
+  letters: n => P.useLetters(n),
   /* the glass style for slides 1 and 2: await film.glass() once, then draw as usual */
   async glass() { await loadGlass(); DRAW.opening = openingGlass; DRAW.craft = craftGlass; },
   /* the clean contour style for slides 1 and 2 */

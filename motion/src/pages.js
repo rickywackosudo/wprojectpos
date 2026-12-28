@@ -1,6 +1,6 @@
 import { clamp, lerp, inv, map, E, seg, rng, noise1, rgba, mix } from './util.js';
 import { W, H, TAU, A, layer, mixOK, dual, text, digits, matLines, ground, vignette, dots, paintType, strip, frame, crops } from './core.js';
-import { block, piecePath } from './type.js';
+import { block, letters, loadLetters } from './type.js';
 import { warp } from './warp.js';
 const D = Math.PI / 180, INK = '#0A0A12';
 
@@ -31,12 +31,19 @@ const tag = (x, id, t, y = 1032, col = '#fff') => { const p = seg(t, .55, 1.05, 
 
 /* ---------- 1. opening ---------- */
 const L1 = ['ONE YEAR,', 'COUNTLESS', 'CREATIONS'].map((s, i) => block(s, { x: 190, y: 262 + i * 310, w: 1990, h: 274, seed: i + 1, stem: .36 }));
+// headline letters of slides 1 and 2; film.letters(name) swaps them for one of the drawn sets
+export const HEAD = { one: L1, craft: null, wear: .7 };
+export async function useLetters(name) {
+  HEAD.wear = .42; await loadLetters(); const wide = name === 'slit', g = 40; let y = 262; HEAD.one = ['ONE YEAR,', 'COUNTLESS', 'CREATIONS'].map((s, i) => { const l = letters(name, s, { x: 190, y, w: wide ? 1990 : 1745, seed: i + 1 }); y += l.h + g; return l; });
+  const over = y - g - 1156; if (over > 0) HEAD.one = HEAD.one.map((l, i) => letters(name, ['ONE YEAR,', 'COUNTLESS', 'CREATIONS'][i], { x: 190, y: l.y - over / 2, w: l.w, seed: i + 1 }));
+  HEAD.craft = [letters(name, 'THE', { x: LX, y: 258, w: 1430, h: 306, seed: 4 }), letters(name, 'CRAFT', { x: LX, y: 602, w: CW, h: 336, seed: 5 })];
+}
 export function opening(x, t) {
   const cam = { x: 208 + t * .9, y: 139 + t * .5, z: 6.55 + t * .05, r: (-1.6 + t * .16) * D }, th = TH.open;
   ground(x, th); matLines(x, th, cam, seg(t, -.1, 1.25, E.lin)); vignette(x, .88, '#0A0C12', .25, .74);
   x.save(); const push = 1 + t * .006; x.translate(W / 2, H / 2); x.scale(push, push); x.translate(-W / 2, -H / 2);
   // white that turns into neon yellow; the halftone only mixes these two, so the letters stay bright from edge to edge
-  paintType(x, L1, { cols: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#F1FF1F', '#E4FF00'], phase: .0 + t * .03, freq: .52, ht: '#E9FF12', htf: (X, y) => clamp((y - 420) / 1100 + (X - 900) / 2100 + .16 * Math.sin(X / 430 + 1.3 + t * .5)), dot: 17, tIn: .3, stag: .03, lineLag: .13, showCuts: true, cutCol: '#fff', light: map(t, 1.35, 2.75, 0, 1), shadow: 'rgba(8,8,16,.62)', sdx: 10, sdy: 13, lineInk: '#3A4150', lineA: .2, wear: .7 }, t, { th, cam });
+  paintType(x, HEAD.one, { cols: ['#FFFFFF', '#FFFFFF', '#FFFFFF', '#F1FF1F', '#E4FF00'], phase: .0 + t * .03, freq: .52, ht: '#E9FF12', htf: (X, y) => clamp((y - 420) / 1100 + (X - 900) / 2100 + .16 * Math.sin(X / 430 + 1.3 + t * .5)), dot: 17, tIn: .3, stag: .03, lineLag: .13, showCuts: true, cutCol: '#fff', light: map(t, 1.35, 2.75, 0, 1), shadow: 'rgba(8,8,16,.62)', sdx: 10, sdy: 13, lineInk: '#3A4150', lineA: .2, wear: HEAD.wear }, t, { th, cam });
   x.restore();
   const p = seg(t, .15, 1.1, E.io3), col = '#fff'; x.save(); x.beginPath(); x.rect(0, 0, W * Math.max(.001, p) * 1.02, H); x.clip(); frame(x, { col, left: ['studio', 'studio2'], p: 1, right: 2336 }); x.restore();
   const v = seg(t, .55, 1.5, E.io3); x.save(); x.beginPath(); x.rect(2350, 70, 160, 1180 * v); x.clip(); x.save(); x.translate(2428, 78); x.scale(.05, .05); x.fillStyle = col; x.fill(A.T.jpv.p); x.restore(); x.restore();
@@ -49,7 +56,7 @@ export function craft(x, t) {
   const cam = { x: 128 + t * 1.1, y: 118 + t * .4, z: 8.1 + t * .05, r: (2.4 - t * .14) * D }, th = TH.craft, acc = '#38F0FF';
   ground(x, th, .42, .46); matLines(x, th, cam); vignette(x, .62, '#020824', .34, .8); ghost(x, 'jp1v', 2312, 168 - t * 14, 286, '#38F0FF', .3, t);
   frame(x, { col: '#BFEFFF', acc, no: 'n2', jp: 'jp2' }); jpRow(x, 'jp1', acc, t);
-  paintType(x, L2, { cols: ['#FF2A62', '#FF2A62', '#FF6432', '#FF3FA8'], phase: .06 + t * .05, freq: .62, ht: '#7A12E8', htf: (X, y) => clamp((X - 1150) / 1900 + (y - 700) / 560 + .12 * Math.sin(t * .8), 0, .56), tIn: .12, showCuts: true, cutCol: acc, light: map(t, 1.0, 2.4, 0, 1), shadow: 'rgba(2,8,40,.5)', lineInk: '#0A0F4A', lineA: .42 }, t, { th, cam });
+  paintType(x, HEAD.craft ?? L2, { cols: ['#FF2A62', '#FF2A62', '#FF6432', '#FF3FA8'], phase: .06 + t * .05, freq: .62, ht: '#7A12E8', htf: (X, y) => clamp((X - 1150) / 1900 + (y - 700) / 560 + .12 * Math.sin(t * .8), 0, .56), tIn: .12, showCuts: true, cutCol: acc, light: map(t, 1.0, 2.4, 0, 1), shadow: 'rgba(2,8,40,.5)', lineInk: '#0A0F4A', lineA: .42 }, t, { th, cam });
   tag(x, 't_craft', t);
   strip(x, { y: 1192, size: 104, bg: dual(x, -1600, 0, 1600, 0, ['#FF3E78', '#FF3E78', '#FF6FB4'], t * .1, 1.2), roll: t * 230 });
   maskOf(x, t, true);

@@ -92,7 +92,7 @@ export function paintType(x, lines, st, t, mat = null) {
     for (const p of ln.pieces) {
       const d = st.tIn + k0 + p.li * (st.stag ?? .035) + p.pi * .03 + p.r * .05, a = seg(t, d, d + (st.dur ?? .42), E.expo);
       const c = seg(t, d - .22, d + .06, E.out3); if (c > 0 && c < 1 || (st.cutHold && c > 0)) st.showCuts && cutLines(cuts, p.pts, c, 16);
-      if (a <= 0) continue; any = true; const far = (1 - a) * (st.throw ?? 150), ang = Math.floor(p.r2 * 4) * Math.PI / 2; piecePath(all, p.pts, Math.cos(ang) * far, Math.sin(ang) * far * .6, 1, p.cx, p.cy);
+      if (a <= 0) continue; any = true; const far = (1 - a) * (st.throw ?? 150), ang = Math.floor(p.r2 * 4) * Math.PI / 2; for (const q of p.rings ?? [p.pts]) piecePath(all, q, Math.cos(ang) * far, Math.sin(ang) * far * .6, 1, p.cx, p.cy);
     } k0 += st.lineLag ?? .09; });
   if (st.showCuts) { x.save(); x.strokeStyle = st.cutCol; x.lineWidth = 1.6; x.globalAlpha *= st.cutA ?? .7; x.stroke(cuts); x.restore(); }
   if (!any) { l.restore(); return { x0, y0, x1, y1 }; }

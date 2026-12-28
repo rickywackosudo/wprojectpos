@@ -82,3 +82,14 @@ export function block(str, { x = 0, y = 0, w = null, h = 300, W = null, stem = .
 export function piecePath(path, pts, dx = 0, dy = 0, k = 1, cx = 0, cy = 0) {
   pts.forEach(([a, b], i) => { const X = cx + (a - cx) * k + dx, Y = cy + (b - cy) * k + dy; i ? path.lineTo(X, Y) : path.moveTo(X, Y); }); path.closePath();
 }
+
+/* ---------- drawn letter sets (tools/assets/letters.py): outlines with holes, one piece per letter ---------- */
+let SET = null;
+export async function loadLetters(base = '/assets/') { SET = await (await fetch(base + 'letters.json')).json(); }
+// fit a line into w; the height follows from the letters, unless h limits it
+export function letters(font, str, { x = 0, y = 0, w = 1000, h = 1e9, seed = 1 } = {}) {
+  const L = SET.g[font], gap = SET.gap[font], sp = SET.space[font], ch = [...str]; let u = 0; ch.forEach((c, i) => { u += c === ' ' ? sp : L[c].w; if (i < ch.length - 1 && c !== ' ' && ch[i + 1] !== ' ') u += gap; });
+  const k = Math.min(w / u, h), r = rng(seed * 977 + ch.length), pieces = []; let cx = x, li = 0;
+  ch.forEach((c, i) => { if (c === ' ') { cx += sp * k; return; } const q = L[c], rings = q.r.map(a => a.map(([p, v]) => [cx + p * k, y + v * k])); pieces.push({ rings, pts: rings[0], cx: cx + q.w * k / 2, cy: y + k / 2, li: li++, pi: 0, r: r(), r2: r(), r3: r() }); cx += (q.w + (i < ch.length - 1 && ch[i + 1] !== ' ' ? gap : 0)) * k; });
+  return { pieces, x, y, w: u * k, h: k, letters: li };
+}

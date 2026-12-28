@@ -58,3 +58,8 @@ concat demuxer, so a new photo only needs the middle part again.
 
 `src/contour.js` draws slides 1 and 2 as a contour map: `--clean` in `shot.mjs` and `render.mjs`. The lines are level lines of a distance
 field that starts at the words, the silhouette of the mask and the ART IN MOTION line. Lettering: `tools/assets/texts_clean.py` (Inter Tight, DM Mono).
+
+## Drawn letter sets
+
+`tools/assets/letters.py` draws two sets of headline letters (only the characters of slides 1 and 2) for the original style: `--slit` and
+`--blade` in `shot.mjs`. They stand in for two licensed display fonts and are meant for previews.
