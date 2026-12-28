@@ -25,7 +25,7 @@ function hud(x, pts, col, p, lw = 2.6, cap = 0) { if (p <= 0) return; let L = 0;
 function plus(x, X, Y, r, col, lw = 2.6) { x.save(); x.strokeStyle = col; x.lineWidth = lw; x.beginPath(); x.moveTo(X - r, Y); x.lineTo(X + r, Y); x.moveTo(X, Y - r); x.lineTo(X, Y + r); x.stroke(); x.restore(); }
 // very large Japanese line behind the object, printed in halftone like a worn screen print
 let GL2 = null;
-function ghost(x, id, X, Y, size, col, a, t, dot = 18) { GL2 ??= layer(900, H); const l = GL2; l.save(); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, 900, H); l.translate(450, Y); l.scale(size / 1000, size / 1000); l.fillStyle = col; l.fill(A.T[id].p); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'destination-in'; l.fillStyle = '#000'; dots(l, 0, 0, 900, H, dot, (px, py) => clamp(1.12 - py / 1500 + .2 * Math.sin(py / 210 + t * .9))); l.restore(); x.save(); x.globalAlpha *= a; x.drawImage(l.canvas, X - 450, 0); x.restore(); }
+export function ghost(x, id, X, Y, size, col, a, t, dot = 18) { GL2 ??= layer(900, H); const l = GL2; l.save(); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, 900, H); l.translate(450, Y); l.scale(size / 1000, size / 1000); l.fillStyle = col; l.fill(A.T[id].p); l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'destination-in'; l.fillStyle = '#000'; dots(l, 0, 0, 900, H, dot, (px, py) => clamp(1.12 - py / 1500 + .2 * Math.sin(py / 210 + t * .9))); l.restore(); x.save(); x.globalAlpha *= a; x.drawImage(l.canvas, X - 450, 0); x.restore(); }
 const jpRow = (x, id, col, t, y = 214) => { const p = seg(t, .3, .75); if (p <= 0) return; x.save(); x.beginPath(); x.rect(LX - 4, y - 50, 1500 * p, 70); x.clip(); text(x, id + 'd', LX, y, 42, { fill: col }); x.restore(); };
 const tag = (x, id, t, y = 1032, col = '#fff') => { const p = seg(t, .55, 1.05, E.expo); if (p <= 0) return; x.save(); x.beginPath(); x.rect(LX - 10, y - 82, 1700, 108); x.clip(); text(x, id, LX, y + (1 - p) * 96, 82, { fill: col }); x.restore(); };
 
@@ -52,9 +52,13 @@ export function craft(x, t) {
   paintType(x, L2, { cols: ['#FF2A62', '#FF2A62', '#FF6432', '#FF3FA8'], phase: .06 + t * .05, freq: .62, ht: '#7A12E8', htf: (X, y) => clamp((X - 1150) / 1900 + (y - 700) / 560 + .12 * Math.sin(t * .8), 0, .56), tIn: .12, showCuts: true, cutCol: acc, light: map(t, 1.0, 2.4, 0, 1), shadow: 'rgba(2,8,40,.5)', lineInk: '#0A0F4A', lineA: .42 }, t, { th, cam });
   tag(x, 't_craft', t);
   strip(x, { y: 1192, size: 104, bg: dual(x, -1600, 0, 1600, 0, ['#FF3E78', '#FF3E78', '#FF6FB4'], t * .1, 1.2), roll: t * 230 });
+  maskOf(x, t, true);
+}
+export function maskOf(x, t, marks = false) {
+  const acc = '#38F0FF';
   const q = seg(t, .1, .95, E.expo), m = { ax: 1150, ay: 560, s: .83 * lerp(1.12, 1, q), a: (47 + (1 - q) * 14 + Math.sin(t * 1.15) * 1.7) * D, px: 2092 + (1 - q) * 620, py: 652 + Math.sin(t * 1.35) * 11 };
   putShadow(x, A.img.mask, m, 34, 58, .62, 30, '#010512');
-  hud(x, [[1604, 404], [1604, 300], [1668, 236], [1900, 236]], acc, seg(t, .7, 1.2), 3, 54); hud(x, [[2480, 1010], [2480, 900], [2440, 860]], '#FF3E78', seg(t, .9, 1.3), 3); plus(x, 1640, 960, 13, acc);
+  if (marks) hud(x, [[1604, 404], [1604, 300], [1668, 236], [1900, 236]], acc, seg(t, .7, 1.2), 3, 54); hud(x, [[2480, 1010], [2480, 900], [2440, 860]], '#FF3E78', seg(t, .9, 1.3), 3); if (marks) plus(x, 1640, 960, 13, acc);
   const f = place(m), n = t * 1.7; warp(x, 1340, -120, [{ img: A.img.mask, ph: t * 2.3, amt: 1, fn: (u, v) => { const st = clamp((880 - u) / 420) , lo = clamp((u - 1300) / 500) * clamp((v - 720) / 260); return f(u + Math.sin(n + v / 150) * 7 * st + Math.sin(n * 1.2 + v / 90) * 9 * lo, v + Math.cos(n + u / 170) * 9 * st); } }]);
   const gl = clamp(Math.sin((t - .6) * 1.6)) ** 3; if (gl > .01) { const [gx, gy] = f(1700, 400); glint(x, gx, gy, 300 * gl, '#FF7ACB', gl); }
 }

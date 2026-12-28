@@ -1,5 +1,5 @@
 // Render the film, or a part of it, straight to H.264.
-//   node render.mjs <work folder> <out.mp4> [--from 0] [--to 55] [--fps 60] [--jobs 4] [--crf 17] [--preset medium] [--w 2560]
+//   node render.mjs <work folder> <out.mp4> [--from 0] [--to 55] [--fps 60] [--jobs 4] [--crf 17] [--preset medium] [--w 2560] [--glass]
 // The range is split over several browsers; the parts are encoded with the same settings and joined without re-encoding.
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path'; import { spawn, execFileSync } from 'child_process'; import { serve } from './serve.mjs';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright'); const [work, out, ...r] = process.argv.slice(2), opt = (k, d) => { const i = r.indexOf('--' + k); return i < 0 ? d : r[i + 1]; };
@@ -15,6 +15,7 @@ async function part(j) {
   const srv = http.createServer((rq, rs) => { rs.setHeader('access-control-allow-origin', '*'); rs.setHeader('access-control-allow-headers', '*'); if (rq.method === 'OPTIONS') return rs.end(); const c = []; rq.on('data', d => c.push(d)); rq.on('end', () => { const go = () => rs.end('ok'); ff.stdin.write(Buffer.concat(c)) ? go() : ff.stdin.once('drain', go); }); }); await new Promise(k => srv.listen(0, '127.0.0.1', k));
   const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await br.newPage({ viewport: { width: 1280, height: 720 } }); p.on('pageerror', e => { console.error('page error', e.message); process.exit(1); });
   await p.goto(s.url); await p.waitForFunction(() => window.film?.ready || document.title.startsWith('ERR'), null, { timeout: 60000 });
+  if (r.includes('--glass')) await p.evaluate(() => film.glass());
   for (let f = a; f < b; f += 12) { await p.evaluate(async ([f, n, fps, url, q]) => { for (let i = f; i < n; i++) { const T = i / fps; if (T > 22.9 && T < 50.6) await film.prepare(T, .1); film.draw(T); const bl = await new Promise(r => film.canvas.toBlob(r, 'image/jpeg', q)); await fetch(url, { method: 'POST', body: bl }); } }, [f, Math.min(b, f + 12), fps, `http://127.0.0.1:${srv.address().port}/`, q]); done[j] = Math.min(b, f + 12) - a; }
   ff.stdin.end(); await end; await br.close(); srv.close(); return file;
 }

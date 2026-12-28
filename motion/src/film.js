@@ -5,6 +5,7 @@ import * as P from './pages.js';
 import { block } from './type.js';
 import { result, loadPhotos, prepare, tail, R, X0, PITCH, GAP } from './result.js';
 import { closing } from './closing.js';
+import { openingGlass, craftGlass, loadGlass } from './glass.js';
 export const DUR = 55, FPS = 60;
 // name, start, length (process and result overlap by half a second, so the film is exactly 55 s)
 export const PAGES = [['opening', 0, 4], ['craft', 4, 4], ['art', 8, 4], ['precision', 12, 4], ['process', 16, 7.5], ['result', 23, 27], ['closing', 50, 5]];      // the end of the photo roll sets the last transition
@@ -41,6 +42,9 @@ export function draw(T) {
 }
 // test page: every letter and digit the film can use
 DRAW.specimen = x => { x.fillStyle = '#E4E7EC'; x.fillRect(0, 0, W, H); ['ABCDEFHIKL', 'NOPRSTUY-,', '0123456789', '987 312 508'].forEach((r, i) => { x.fillStyle = '#14161C'; for (const p of block(r, { x: 120, y: 80 + i * 330, w: 2300, h: 250, stem: .35, bar: .2 }).pieces) { x.beginPath(); p.pts.forEach(([a, b], n) => n ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); } }); };
+DRAW.glass1 = openingGlass; DRAW.glass2 = craftGlass;
 window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => prepare(T - 23, s), draw,
-  async page(n, t) { if (n === 'result') await prepare(t); c.setTransform(1, 0, 0, 1, 0, 0); DRAW[n](c, t); crops(c, CROP[n]); }, canvas: c.canvas };
+  /* the glass style for slides 1 and 2: await film.glass() once, then draw as usual */
+  async glass() { await loadGlass(); DRAW.opening = openingGlass; DRAW.craft = craftGlass; },
+  async page(n, t) { if (n === 'result') await prepare(t); c.setTransform(1, 0, 0, 1, 0, 0); DRAW[n](c, t); crops(c, CROP[n] ?? '#FFFFFF'); }, canvas: c.canvas };
 film.init().catch(e => { document.title = 'ERR ' + e.stack; console.error(e); });

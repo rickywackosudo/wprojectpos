@@ -131,10 +131,11 @@ export function strip(x, { word = 'art', size = 118, y = 1200, cx = W / 2, rot =
 strip.h = size => { const pad = size * .13, rule = pad * .9; return pad * 1.15 + size * .82 + rule + rule * .9 + Math.max(22, size * .23) + pad * .9; };
 
 /* ---------- frame: line on top, ruler at the bottom ---------- */
-export function frame(x, { col, p = 1, no = null, jp = null, jpSize = 34, left = null, top = 92, rulerA = 1, right = 2464, acc = null, prog = null }) {
+export function frame(x, { col, p = 1, no = null, jp = null, jpSize = 34, left = null, top = 92, rulerA = 1, right = 2464, acc = null, prog = null, start = null }) {
   if (p <= 0) return; x.save(); x.fillStyle = col; x.strokeStyle = col; const L = 96; let a = L, b = right;
   if (no) { text(x, no, L, top + 11, 30, { fill: acc ?? col }); a = L + 74; }
   if (left) { let q = L; q += text(x, left[0], q, top + 11.5, 32, { fill: col }); q += 22; x.save(); x.lineWidth = 3; x.beginPath(); x.moveTo(q, top + 17); x.lineTo(q + 16, top - 17); x.stroke(); x.restore(); q += 38; q += text(x, left[1], q, top + 11.5, 32, { fill: col }); a = q + 34; }
+  if (start != null) a = start;
   if (jp) { const w = A.T[jp].w * jpSize / 1000; text(x, jp, right, top + jpSize * .37, jpSize, { fill: acc ?? col, align: 'right' }); b = right - w - 34; }
   x.globalAlpha *= .85; x.fillRect(a, top - 1.5, Math.max(0, (b - a) * p), 3); if (p > .98) { x.fillRect(b - 3, top - 9, 3, 18); }
   if (rulerA > 0) { x.globalAlpha *= rulerA; const y = H - 92, n = 192, st = (W - 192) / n; x.beginPath(); for (let i = 0; i <= n * p; i++) { const X = L + i * st, l = i % 48 === 0 ? 34 : i % 8 === 0 ? 24 : i % 4 === 0 ? 16 : 10; x.moveTo(X, y); x.lineTo(X, y + l); } x.lineWidth = 2.4; x.stroke(); x.fillRect(L, y - 1.5, (W - 192) * p, 3); if (prog != null) { x.globalAlpha = 1; x.fillStyle = acc ?? col; x.fillRect(L, y - 5, (W - 192) * prog, 7); } }

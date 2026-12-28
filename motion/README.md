@@ -48,3 +48,8 @@ node tools/render.mjs <work> film.mp4 --fps 60 --jobs 4 --crf 17
 
 Parts can be rendered on their own with `--from` and `--to` (0-23, 23-50.6 and 50.6-55 fit the page changes) and joined with ffmpeg's
 concat demuxer, so a new photo only needs the middle part again.
+
+## Glass style
+
+`src/glass.js` draws slides 1 and 2 on frosted glass: `--glass` in `shot.mjs` and `render.mjs` turns it on. Its lettering comes from
+`tools/assets/texts_glass.py`, which takes any two font files. Hubot Sans Expanded and Archivo Expanded stand in for the licensed fonts.
