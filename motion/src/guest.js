@@ -1,15 +1,23 @@
-// The mascot as a small guest on the photo page: runs in from the right, waves, and jumps when the count passes another fifty.
+// The mascot as a small sticker on the photo page. Its moves and emoticons come from the client's own clip (tools/clip.py turns the
+// green screen into frames with a white border). It is slapped on at second 25, plays once and leaves on the last column.
 import { clamp, lerp, E, seg } from './util.js';
 import { H } from './core.js';
-import { figure, sticker, SZ } from './mascot.js';
-import { R } from './result.js';
-const IN = 1.32, STOP = 2.1, X = 2302, TALL = 404, GROUND = H - 92, PX = 600, K = TALL / (1.29 * PX), JUMP = 2.2;
-let marks = null; const beats = () => { if (marks) return marks; marks = []; let next = 50, last = -9; R.order.forEach((q, i) => { if (R.cum[i] >= next) { next = (Math.floor(R.cum[i] / 50) + 1) * 50; if (q.t - .45 > STOP + 3.3 && q.t - last > JUMP + .4 && q.t < 25.6) { marks.push(q.t - .45); last = q.t; } } }); return marks; };
-// t: time on the photo page; ground: where the feet stand
+const IN = 1.74, START = 2.9, X = 2302, GROUND = H - 92; let C = null; const cache = new Map();
+export async function loadGuest(base = '/clip/') { try { const r = await fetch(base + 'clip.json'); if (!r.ok) return; C = await r.json(); C.base = base; C.end = START + C.n / C.fps; } catch { C = null; } }
+// there and back over the first frames, where the figure only breathes and blinks
+const calm = (k, n) => { const m = Math.floor(k) % (2 * n); return m < n ? m : 2 * n - m; };
+// frames to show at time t (seconds on the photo page) with their weight
+function at(t) {
+  if (t < START) return [[calm((START - t) * C.fps, 22), 1]]; if (t < C.end) return [[Math.min(C.n - 1, Math.floor((t - START) * C.fps + 1e-4)), 1]];
+  const k = (t - C.end) * C.fps, w = clamp(k / 9); return w < 1 ? [[C.n - 1, 1], [calm(k, 36), w]] : [[calm(k, 36), 1]];
+}
+export async function prepareGuest(t, span = 0) {
+  if (!C) return; const need = new Set(); for (let u = Math.max(t, IN); u <= t + span + 1e-6 || need.size === 0; u += .5 / C.fps) { at(u).forEach(([i]) => need.add(i)); if (u > t + span) break; }
+  for (const k of [...cache.keys()]) if (!need.has(k) && cache.size > 24) cache.delete(k);
+  await Promise.all([...need].map(async i => { if (cache.has(i)) return; const m = new Image(); m.src = C.base + String(i).padStart(4, '0') + '.webp'; await m.decode(); cache.set(i, m); }));
+}
 export function guest(x, t, ground = GROUND) {
-  if (t < IN) return; const run = seg(t, IN, STOP, E.lin), px = lerp(2760, X, 1 - (1 - run) ** 1.5), turn = seg(t, STOP - .1, STOP + .32, E.io3), wave = seg(t, STOP - .06, STOP + .22) * (1 - seg(t, STOP + 3.1, STOP + 3.4));
-  const pose = [['Diam', t, 1]]; if (turn < 1) pose.push(['Lari', t - IN, 1 - seg(t, STOP - .12, STOP + .14)]); if (wave > 0) pose.push(['Lambai', t - STOP + .06, wave]);
-  const j = beats().find(b => t >= b && t < b + JUMP); if (j != null) pose.push(['Loncat', t - j, seg(t, j, j + .14) * (1 - seg(t, j + JUMP - .18, j + JUMP))]);
-  const S = SZ * K, yaw = lerp(-1.2, -.34 + Math.sin(t * .9) * .05, turn);
-  x.save(); x.fillStyle = 'rgba(20,24,36,.24)'; x.beginPath(); x.ellipse(px + 6, ground + 3, 112, 15, 0, 0, Math.PI * 2); x.fill(); x.imageSmoothingQuality = 'high'; x.drawImage(sticker(figure(pose, { yaw, px: PX, time: t }), 14), px - S / 2, ground - S * .93, S, S); x.restore();
+  if (!C || t < IN) return; const p = clamp((t - IN) / .42), s = lerp(1.5, 1, E.out4(p)) * (1 + .035 * Math.sin(clamp((t - IN - .16) / .34) * Math.PI * 2) * (1 - p)), a = clamp(p * 5), rot = lerp(-.16, 0, E.out4(p)), k = s / C.z, mid = C.tall * .5;
+  x.save(); x.imageSmoothingQuality = 'high'; x.translate(X, ground - mid); x.rotate(rot); x.scale(k, k); x.shadowColor = 'rgba(12,16,26,.34)'; x.shadowBlur = lerp(60, 13, p); x.shadowOffsetX = lerp(30, 3, p); x.shadowOffsetY = lerp(50, 6, p);
+  for (const [i, w] of at(t)) { const m = cache.get(i); if (!m) continue; x.globalAlpha = a * w; x.drawImage(m, -C.foot[0], -C.foot[1] + mid * C.z); } x.restore();
 }

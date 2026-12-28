@@ -72,5 +72,8 @@ and 124 px on slides 6 and 7, and the small line under them is always .3 of that
 
 ## The mascot
 
-`src/mascot.js` reads the mascot's GLB (`<work>/assets/maskot.glb`, not in this repository), plays its clips (`Diam`, `Lambai`, `Lari`, `Loncat`)
-and draws it with ink lines, flat light, halftone and neon rims. `src/guest.js` decides what it does on the photo page.
+On the photo page the mascot plays the client's own green screen clip. `tools/clip.py <video> <work>/clip` keys the green out, adds the white
+border and writes one transparent frame per video frame; the colours of the figure stay as they are. `src/guest.js` places it: it is slapped on
+at second 25, plays once and leaves on the last column. Without `<work>/clip` the page simply has no mascot.
+
+`src/mascot.js` can also draw the mascot's 3D file (`<work>/assets/maskot.glb`) live with ink lines and halftone; only the test page `mascot` uses it.

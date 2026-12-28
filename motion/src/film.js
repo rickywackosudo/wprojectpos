@@ -6,7 +6,7 @@ import { block } from './type.js';
 import { result, loadPhotos, prepare, tail, R, X0, PITCH, GAP } from './result.js';
 import { closing } from './closing.js';
 import { loadMascot, figure, sticker } from './mascot.js';
-import { guest } from './guest.js';
+import { guest, loadGuest, prepareGuest } from './guest.js';
 import { openingGlass, craftGlass, loadGlass } from './glass.js';
 import { openingClean, craftClean, loadClean, poolWipe } from './contour.js';
 export const DUR = 55, FPS = 60;
@@ -48,12 +48,13 @@ DRAW.specimen = x => { x.fillStyle = '#E4E7EC'; x.fillRect(0, 0, W, H); ['ABCDEF
 // test page: the mascot in its original look (top) and in the look of the film (bottom)
 DRAW.mascot = x => { x.fillStyle = '#D9DDE4'; x.fillRect(0, 0, W, H); const K = [['Diam', .5, -.3], ['Lambai', 1.2, -.35], ['Lari', .2, -1.1], ['Loncat', 1.0, -.3]]; K.forEach(([c, t, y], i) => { x.drawImage(figure([[c, t, 1]], { yaw: y, px: 600, raw: true }), i * 640 - 70, -46, 780, 780); x.drawImage(sticker(figure([[c, t, 1]], { yaw: y, px: 600 })), i * 640 - 70, 660, 780, 780); }); };
 DRAW.glass1 = openingGlass; DRAW.glass2 = craftGlass;
-window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadMascot().catch(e => console.log('mascot', e.message)); await loadPhotos(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => prepare(T - 23, s), draw,
+window.film = { W, H, DUR, FPS, PAGES, R, ready: false, async init() { await load(); await loadPhotos(); await loadGuest(); TR[5].t = R.exit.map(t => t + 23); this.ready = true; }, prepare: (T, s) => Promise.all([prepare(T - 23, s), prepareGuest(T - 23, s)]), draw,
   /* slides 1 and 2 in the original style with another set of headline letters: 'slit' or 'blade' */
   letters: n => P.useLetters(n),
   /* the glass style for slides 1 and 2: await film.glass() once, then draw as usual */
   async glass() { await loadGlass(); DRAW.opening = openingGlass; DRAW.craft = craftGlass; },
   /* the clean contour style for slides 1 and 2 */
   async clean() { await loadClean(); DRAW.opening = openingClean; DRAW.craft = craftClean; CROP.opening = CROP.craft = null; TR[0] = { t: [3.48, 4.32], f: poolWipe }; },
-  async page(n, t) { if (n === 'result') await prepare(t); c.setTransform(1, 0, 0, 1, 0, 0); DRAW[n](c, t); crops(c, CROP[n] ?? '#FFFFFF'); }, canvas: c.canvas };
+  /* the test page of the 3D model needs its file first */
+  async page(n, t) { if (n === 'mascot') await loadMascot(); if (n === 'result') await prepare(t); c.setTransform(1, 0, 0, 1, 0, 0); DRAW[n](c, t); crops(c, CROP[n] ?? '#FFFFFF'); }, canvas: c.canvas };
 film.init().catch(e => { document.title = 'ERR ' + e.stack; console.error(e); });
